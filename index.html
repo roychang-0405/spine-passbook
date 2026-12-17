@@ -137,6 +137,49 @@ details[open] summary::after{transform:rotate(90deg)}
 .pos{color:var(--tl)}.neg{color:var(--bd)}
 .empty{text-align:center;color:var(--mu);padding:20px 0;font-size:15px}
 .foot{font-size:12px;color:var(--mu);margin:16px 4px 0}
+
+/* 按下回饋 */
+button,.chk,details summary,.day,.stat{transition:transform .15s cubic-bezier(.3,.7,.4,1.4),box-shadow .2s,background-color .2s,filter .2s}
+button:active{transform:scale(.95)}
+.tabs button:active{transform:scale(.88)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(.9)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .32s cubic-bezier(.3,.7,.4,1)}}
+@media(hover:hover){
+ button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+ button.ghost:hover,button.danger:hover{filter:brightness(.97)}
+ #go:hover{box-shadow:0 10px 22px rgba(10,132,255,.38)}
+ .tabs button:hover{color:var(--ink)}
+ .tabs button[aria-selected="true"]:hover{color:var(--ac)}
+ details summary:hover{color:var(--ac)}
+ .day:hover{background:var(--sf2);border-radius:12px}
+ .stat:hover{transform:translateY(-2px)}
+}
+.day{margin:0 -8px;padding-left:8px;padding-right:8px}
+/* 電腦版 */
+@media(min-width:960px){
+ body{padding-left:240px}
+ main{max-width:1180px;padding:28px 36px 48px}
+ .tabs{top:0;bottom:0;right:auto;width:240px;flex-direction:column;justify-content:flex-start;gap:4px;padding:96px 14px 20px;border-top:0;border-right:.5px solid rgba(0,0,0,.1);background:rgba(249,249,251,.9)}
+ .tabs button{flex:none;max-width:none;flex-direction:row;gap:12px;font-size:16px;padding:11px 14px;justify-content:flex-start;color:var(--ink)}
+ .tabs button svg{width:22px;height:22px;color:var(--mu)}
+ .tabs button[aria-selected="true"]{background:var(--ac);color:#fff}
+ .tabs button[aria-selected="true"] svg{color:#fff}
+ .tabs button[aria-selected="true"]:hover{color:#fff;filter:none}
+ @media(hover:hover){.tabs button:not([aria-selected="true"]):hover{background:rgba(0,0,0,.05);transform:none}}
+ .top{position:fixed;left:0;top:0;width:240px;padding:22px 18px;z-index:21;margin:0}
+ .top #loginTop{display:none}
+ .brand span{white-space:normal;font-size:12px}
+ .lt{font-size:36px;margin:4px 0 20px}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+ .cols>.card,.col>.card,.col>.bal{margin-bottom:20px}
+ .col>.sec:first-child{margin-top:0}
+ .cols>.card{margin-bottom:0}
+ #p-now .cols{grid-template-columns:1.15fr 1fr}
+ .gauge{width:250px}
+ .card{padding:22px}
+ .foot{margin-top:8px}
+}
+@media(min-width:960px) and (max-width:1100px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}}
 </style>
 </head>
 <body>
@@ -157,6 +200,7 @@ details[open] summary::after{transform:rotate(90deg)}
 <!-- 即時偵測 -->
 <div role="tabpanel" id="p-now" aria-labelledby="t-now">
  <h1 class="lt">即時偵測</h1>
+ <div class="cols">
  <section class="card" id="out">
   <div class="hero">
    <div class="gauge">
@@ -195,24 +239,29 @@ details[open] summary::after{transform:rotate(90deg)}
   <div class="sess"><div id="ssum" class="note">尚未開始偵測。</div><button id="sv" class="ghost">存入存摺</button></div>
   <details><summary>本次偵測圖表</summary><div id="s1"></div><div id="s2"></div></details>
  </section>
+ </div>
 </div>
 
 <!-- 我的存摺 -->
 <div role="tabpanel" id="p-book" aria-labelledby="t-book" hidden>
  <h1 class="lt">我的存摺</h1>
+ <div class="cols"><div class="col">
  <section class="bal">
   <div class="bl">最近 7 天淨額</div>
   <div class="bv"><span id="bkNet">0</span><small>分</small></div>
   <div class="bs"><div>存入（良好坐姿）<b id="bkIn">+0</b></div><div>支出（頸椎負擔）<b id="bkOut">−0</b></div></div>
  </section>
- <section class="card"><div class="ch">每日明細<em>點數＝分鐘</em></div><div id="tbl"></div></section>
  <section class="card"><div class="ch">每日平均 CVA<em>虛線＝良好門檻</em></div><div id="c1"></div></section>
+ </div><div class="col">
+ <section class="card"><div class="ch">每日明細<em>點數＝分鐘</em></div><div id="tbl"></div></section>
+ </div></div>
  <p class="foot">存入＝良好坐姿分鐘；支出＝分鐘 × (負荷倍數 − 1)，也就是超出頭部本身重量的部分；淨額＝存入 − 支出。</p>
 </div>
 
 <!-- 健康提醒 -->
 <div role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
  <h1 class="lt">健康提醒</h1>
+ <div class="cols"><div class="col">
  <section class="card"><div class="ch">本週姿勢報告<em id="wkRange"></em></div>
   <div class="stats">
    <div class="stat"><div class="sl">良好坐姿</div><div class="sv c-g" id="wkGood">–</div><div class="sd" id="wkGoodD"></div></div>
@@ -223,6 +272,7 @@ details[open] summary::after{transform:rotate(90deg)}
  </section>
  <h2 class="sec">給你的建議</h2>
  <section class="card"><ol id="tips" class="tips"></ol></section>
+ </div><div class="col">
  <h2 class="sec">側彎篩檢</h2>
  <section class="card"><div id="alert" class="alert"></div>
   <details><summary>每日肩高差圖</summary><div id="c2"></div></details></section>
@@ -232,12 +282,14 @@ details[open] summary::after{transform:rotate(90deg)}
   <label class="chk"><input type="checkbox" class="sym"> 手臂或手指麻木、無力</label>
   <label class="chk"><input type="checkbox" class="sym"> 夜間痛醒或疼痛逐漸加重</label>
   <div id="risk" class="alert" style="margin-top:10px"></div></section>
+ </div></div>
  <p class="foot">這是依長期姿勢紀錄做的篩檢提示，不是診斷。門檻為暫定值，需由護理師或醫師確認。</p>
 </div>
 
 <!-- 設定 -->
 <div role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
  <h1 class="lt">設定</h1>
+ <div class="cols"><div class="col">
  <h2 class="sec">帳號與同步</h2>
  <section class="card">
   <div id="acctBox" class="alert" style="background:var(--sf2)">目前沒有登入，紀錄只存在這台裝置。</div>
@@ -266,6 +318,7 @@ details[open] summary::after{transform:rotate(90deg)}
   </div>
  </section>
 
+ </div><div class="col">
  <h2 class="sec">測試工具 <small>鏡頭資料尚未接上</small></h2>
  <section class="card">
   <div class="row">
@@ -313,6 +366,7 @@ details[open] summary::after{transform:rotate(90deg)}
   </details>
  </section>
 
+ </div></div>
  <h2 class="sec">關於計算方式</h2>
  <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防與篩檢的原型，不是診斷。負荷以「使用者頭部重量的幾倍」表示，因為頸椎承受的力量會隨每個人的頭重不同而改變。倍數依 Hansraj（2014）的模型換算（0° 為 1 倍，15° ×2.4、30° ×3.6、45° ×4.4、60° ×5.4），用來溝通，不是實測值；公斤數＝倍數 × 頭重。前傾角＝站直 CVA 參考值 − 目前 CVA，再對照上述角度內插，這個換算需要用人工量測校正。</section>
 </div>
@@ -323,6 +377,10 @@ const $=id=>document.getElementById(id);
 const TABS=[...document.querySelectorAll('[role=tab]')];
 function showTab(t){TABS.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on});window.scrollTo(0,0)}
 TABS.forEach((b,i)=>{b.onclick=()=>showTab(b);b.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=TABS[(i+d+TABS.length)%TABS.length];showTab(n);n.focus()}}});
+
+// 按下時的彈跳回饋
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.chk,details summary,.stat');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
+document.addEventListener('animationend',e=>e.target.classList&&e.target.classList.remove('pop'));
 const PTS=[[0,1],[15,2.4],[30,3.6],[45,4.4],[60,5.4]];
 const HWK='spine-passbook-hw';
 try{const h=localStorage.getItem(HWK);if(h)document.getElementById('hw').value=h}catch(e){}
