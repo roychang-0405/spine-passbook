@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>脊椎健康存摺</title>
+<meta name="claude:search" content="脊椎健康存摺是一個坐姿與頸椎負荷的紀錄儀表板。使用者用滑桿或虛擬測資輸入顱椎角與肩高差，頁面估算頸椎負荷是頭部重量的幾倍、累積每日存摺並提示側彎篩檢。也可稱為坐姿監測、姿勢追蹤、脊椎健康日記。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<style>
+:root{--bg:#f2f2f7;--sf:#fff;--sf2:#eeeef0;--ink:#1d1d1f;--mu:#6e6e73;--ln:rgba(60,60,67,.22);--tl:#248a3d;--tl2:rgba(52,199,89,.14);--wn:#d97f00;--bd:#d70015;--bd2:rgba(255,59,48,.12);--ac:#007aff;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+main{max-width:620px;margin:0 auto;padding:28px 16px 56px}
+h1{font:700 34px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC",sans-serif;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:13px;font-weight:400;color:var(--mu);text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px}
+.sub{color:var(--mu);margin:0 0 18px;font-size:15px}
+.tabs{display:flex;gap:2px;background:rgba(118,118,128,.12);border-radius:10px;padding:2px;margin:0 0 20px;position:sticky;top:8px;z-index:5;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.tabs button{flex:1;background:transparent;border:0;color:var(--ink);padding:6px 4px;font-size:13px;font-weight:500;border-radius:8px;transition:background .2s}
+.tabs button[aria-selected="true"]{background:#fff;color:#1d1d1f;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+[role=tabpanel][hidden]{display:none}
+.card{background:var(--sf);border:0;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:12px;padding:16px;margin-bottom:22px}
+.hero{display:flex;gap:12px;align-items:center}
+.big{font:700 60px/1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",sans-serif;color:var(--c,var(--tl));letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:18px;font-weight:600;margin-left:4px;letter-spacing:0}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--c,var(--tl));background:color-mix(in srgb,var(--c,var(--tl)) 18%,transparent);margin-top:8px}
+label{display:block;font-size:15px;color:var(--ink);margin-top:12px}
+label b{color:var(--mu);font-weight:400;float:right}
+input[type=range]{width:100%;accent-color:var(--ac);margin-top:6px}
+input[type=number],input[type=date],textarea,select{width:100%;padding:9px 12px;border:0;border-radius:10px;background:var(--sf2);color:var(--ink);font:inherit;font-size:16px}
+textarea{min-height:84px;font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace}
+input[type=checkbox]{accent-color:var(--tl);width:18px;height:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:100px}
+.row label{font-size:13px;color:var(--mu)}
+button{font:inherit;font-size:16px;font-weight:600;padding:9px 16px;border-radius:10px;border:0;background:var(--ac);color:#fff;cursor:pointer;transition:opacity .15s}
+button:active{opacity:.7}
+button.ghost{background:rgba(0,122,255,.1);color:var(--ac)}
+button.wide{width:100%;padding:14px;font-size:17px;border-radius:14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(0,122,255,.5);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th{color:var(--mu);font-weight:500;font-size:12px;padding:6px 8px;text-align:right;border-bottom:.5px solid var(--ln)}
+td{padding:10px 8px;border-bottom:.5px solid var(--ln);text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+.pos{color:var(--tl);font-weight:600}.neg{color:var(--bd);font-weight:600}
+.alert{border-radius:12px;padding:12px 14px;background:var(--tl2)}
+.alert.hot{background:var(--bd2)}
+.alert b{font-weight:600}
+.note{font-size:13px;color:var(--mu)}
+svg text{fill:var(--mu);font-size:11px;font-family:inherit}
+details{margin-top:14px;border-top:.5px solid var(--ln);padding-top:12px}
+details summary{cursor:pointer;font-weight:400;color:var(--ac);font-size:15px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ›";display:inline-block;transition:transform .2s}
+details[open] summary::after{transform:rotate(90deg)}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.cfg label{font-size:13px;color:var(--mu)}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--ink);font-size:15px}
+.mon{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+#lamp{width:48px;height:48px;border-radius:50%;background:#ffcc00;opacity:.15;flex:none;transition:opacity .3s,box-shadow .3s}
+#wrist{padding:6px 10px;border-radius:14px;background:var(--sf2);font-size:12px;flex:none;text-align:center;color:var(--mu)}
+#wrist.buzz{color:var(--bd);font-weight:600;box-shadow:0 0 0 2px var(--bd)}
+@media(prefers-reduced-motion:no-preference){#wrist.buzz{animation:bz .15s linear 4}}
+@keyframes bz{50%{transform:translateX(4px)}}
+#toast{flex:1;padding:10px 14px;border-radius:12px;background:var(--sf2);font-size:15px}
+#toast.hot{background:var(--bd2);color:var(--bd);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>脊椎健康存摺</h1>
+<p class="sub">偵測坐姿、提醒抬頭，並把每天的頸椎負荷記成一本存摺。</p>
+<div style="display:flex;gap:10px;align-items:center;margin:-8px 0 16px"><p class="note" id="acctLine" style="margin:0;flex:1">紀錄存在這台裝置。</p><button id="loginTop" class="ghost" style="padding:6px 12px;font-size:14px;flex:none">用 Google 登入</button></div>
+
+<div class="tabs" role="tablist" aria-label="頁面分區">
+ <button role="tab" id="t-now" aria-controls="p-now" aria-selected="true">即時偵測</button>
+ <button role="tab" id="t-book" aria-controls="p-book" aria-selected="false" tabindex="-1">我的存摺</button>
+ <button role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">健康提醒</button>
+ <button role="tab" id="t-set" aria-controls="p-set" aria-selected="false" tabindex="-1">設定</button>
+</div>
+
+<!-- 即時偵測 -->
+<div role="tabpanel" id="p-now" aria-labelledby="t-now">
+ <section class="card">
+  <div class="hero">
+   <svg id="fig" viewBox="0 0 240 230" width="150" height="144" role="img" aria-label="側面頭頸示意">
+    <line x1="60" y1="228" x2="60" y2="190" stroke="var(--mu)" stroke-width="9" stroke-linecap="round"/>
+    <line x1="60" y1="190" x2="215" y2="190" stroke="var(--ln)" stroke-width="2" stroke-dasharray="5 4"/>
+    <path id="arc" fill="none" stroke="var(--bd)" stroke-width="2"/>
+    <line id="neck" x1="60" y1="190" stroke="var(--ac)" stroke-width="8" stroke-linecap="round"/>
+    <circle id="head" r="26" fill="var(--sf2)" stroke="var(--ink)" stroke-width="3"/>
+    <circle id="ear" r="4.5" fill="var(--bd)"/>
+    <circle cx="60" cy="190" r="4.5" fill="var(--bd)"/>
+    <text x="22" y="184">C7</text><text id="cvat" x="100" y="180" style="fill:var(--bd);font-weight:700;font-size:13px"></text>
+   </svg>
+   <div id="out" style="flex:1">
+    <div class="note">頸椎負荷</div>
+    <div class="big"><small style="margin:0 2px 0 0">×</small><span id="kg">0</span><small>倍頭重</small></div>
+    <div class="note" id="kgEst"></div>
+    <span class="pill" id="st"></span>
+   </div>
+  </div>
+  <label>顱椎角 CVA（越小頭越往前）<b id="cvaV"></b></label>
+  <input id="cva" type="range" min="20" max="70" step="0.5" value="50">
+ </section>
+
+ <section class="card">
+  <div class="mon"><div id="lamp" role="img" aria-label="模擬檯燈"></div><div id="wrist">手環</div><div id="toast" role="status" aria-live="polite">按下方按鈕開始偵測。</div></div>
+  <button id="go" class="wide">開始偵測</button>
+  <div id="ssum" class="note" style="margin-top:10px">尚未開始偵測。</div>
+  <button id="sv" class="ghost" style="margin-top:8px;width:100%">存入存摺</button>
+  <details><summary>本次偵測圖表</summary><div id="s1"></div><div id="s2"></div></details>
+ </section>
+</div>
+
+<!-- 我的存摺 -->
+<div role="tabpanel" id="p-book" aria-labelledby="t-book" hidden>
+ <section class="card"><h2>最近 7 天</h2><div class="scroll"><table id="tbl"></table></div>
+  <p class="note">存入＝良好坐姿分鐘；支出＝分鐘 × (負荷倍數 − 1)；淨額＝存入 − 支出。</p></section>
+ <section class="card"><h2>每日平均 CVA</h2><div id="c1"></div></section>
+</div>
+
+<!-- 健康提醒 -->
+<div role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
+ <section class="card"><h2>是否需要就醫評估</h2><div id="risk" class="alert"></div>
+  <p class="note" style="margin:10px 0 2px">有以下情形請勾選：</p>
+  <label class="chk"><input type="checkbox" class="sym"> 頸部或背部疼痛超過 2 週</label>
+  <label class="chk"><input type="checkbox" class="sym"> 手臂或手指麻木、無力</label>
+  <label class="chk"><input type="checkbox" class="sym"> 夜間痛醒或疼痛逐漸加重</label></section>
+ <section class="card"><h2>側彎篩檢</h2><div id="alert" class="alert"></div>
+  <details><summary>每日肩高差圖</summary><div id="c2"></div></details></section>
+ <p class="note">這是依長期姿勢紀錄做的篩檢提示，不是診斷。門檻為暫定值，需由護理師或醫師確認。</p>
+</div>
+
+<!-- 設定 -->
+<div role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
+ <section class="card"><h2>帳號與同步</h2>
+  <div id="acctBox" class="alert" style="background:var(--sf2)">目前沒有登入，紀錄只存在這台裝置。</div>
+  <div class="row" style="margin-top:10px"><button id="login">用 Google 帳號登入</button><button id="logout" class="ghost" hidden>登出</button></div>
+  <p class="note" style="margin:8px 0 0">每個人的紀錄分開存放，只有本人看得到。換手機、平板或電腦，用同一個 Google 帳號登入，就會看到同一份存摺。</p>
+ </section>
+ <section class="card"><h2>個人資料</h2>
+  <label>頭部重量（kg）<b id="hwV"></b></label>
+  <input id="hw" type="number" min="2" max="10" step="0.1" value="5">
+  <p class="note" style="margin:4px 0 0">不知道頭重時，可用體重 × 8% 估算（例如 60 kg × 8% ≈ 4.8 kg）。</p>
+ </section>
+
+ <section class="card"><h2>提醒方式</h2>
+  <div class="row">
+   <div><label style="margin-top:0">負荷警戒（× 頭重）</label><input id="lim" type="number" step="0.1" value="2.4"></div>
+   <div><label style="margin-top:0">連續超過幾秒才提醒</label><input id="hold" type="number" value="3"></div>
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">
+   <label class="chk"><input type="checkbox" id="mS" checked> 聲音</label>
+   <label class="chk"><input type="checkbox" id="mL" checked> 燈光</label>
+   <label class="chk"><input type="checkbox" id="mV" checked> 手環震動</label>
+   <label class="chk"><input type="checkbox" id="mT" checked> 文字</label>
+  </div>
+ </section>
+
+ <section class="card"><h2>測試工具</h2>
+  <p class="note" style="margin-top:0">鏡頭資料尚未接上，目前用虛擬測資或手動輸入。</p>
+  <div class="row">
+   <div><label style="margin-top:0">資料來源</label><select id="src"><option value="sim">虛擬測資</option><option value="man">手動滑桿</option></select></div>
+   <div><label style="margin-top:0">虛擬情境</label><select id="scn"><option value="drift">逐漸低頭</option><option value="wave">時好時壞</option><option value="good">穩定良好</option></select></div>
+  </div>
+  <label>肩高差（% 肩寬，正值＝右肩較低）<b id="sdV"></b></label>
+  <input id="sd" type="range" min="-15" max="15" step="0.1" value="0">
+  <label class="chk" style="margin-top:8px"><input id="skew" type="checkbox" checked> 模擬右肩逐漸偏低（測試側彎提醒）</label>
+  <div class="row" style="margin-top:10px">
+   <button id="sim">產生 7 天虛擬資料</button>
+   <button id="clr" class="ghost">清除全部</button>
+  </div>
+
+  <details><summary>手動加入一筆紀錄</summary>
+   <div class="row" style="margin-top:6px">
+    <div><label style="margin-top:0">日期</label><input id="date" type="date"></div>
+    <div><label style="margin-top:0">維持分鐘</label><input id="min" type="number" min="1" max="240" value="30"></div>
+    <button id="add">加入</button>
+   </div>
+   <p class="note">使用「即時偵測」頁目前的 CVA 與上方肩高差。</p>
+  </details>
+
+  <details><summary>取樣設定</summary>
+   <div class="row"><div><label>每段取樣筆數</label><input id="bsz" type="number" value="10"></div><div><label>每筆代表分鐘</label><input id="mpt" type="number" step="0.5" value="1"></div></div>
+   <p class="note">測試時 1 秒取樣 1 筆。「每筆代表分鐘」把測試加速成真實時間。</p>
+  </details>
+
+  <details><summary>門檻設定（暫定值）</summary>
+   <div class="cfg">
+    <div><label>良好 CVA ≥（度）</label><input id="thr" type="number" value="48"></div>
+    <div><label>站直時 CVA 參考（度）</label><input id="neu" type="number" value="53"></div>
+    <div><label>肩高差門檻（%）</label><input id="sdT" type="number" step="0.5" value="5"></div>
+    <div><label>持續天數</label><input id="dayT" type="number" value="5"></div>
+    <div><label>就醫肩高差 ≥（%）</label><input id="sdH" type="number" value="10"></div>
+    <div><label>嚴重 CVA &lt;（度）</label><input id="sev" type="number" value="35"></div>
+   </div>
+  </details>
+
+  <details><summary>匯入／匯出 JSON</summary>
+   <textarea id="json" spellcheck="false" placeholder='[{"d":"2026-12-15","m":30,"cva":45,"sd":2.1}]'></textarea>
+   <div class="row" style="margin-top:8px"><button id="imp" class="ghost">匯入</button><button id="exp" class="ghost">匯出目前資料</button></div>
+   <p class="note">d＝日期，m＝分鐘，cva＝顱椎角，sd＝肩高差（%）。</p>
+  </details>
+ </section>
+
+ <details class="note" style="border:0;margin-top:0"><summary>關於計算方式</summary>
+  <p>本頁是預防與篩檢的原型，不是診斷。負荷以「使用者頭部重量的幾倍」表示，因為頸椎承受的力量會隨每個人的頭重不同而改變。倍數依 Hansraj（2014）的模型換算（0° 為 1 倍，15° ×2.4、30° ×3.6、45° ×4.4、60° ×5.4），用來溝通，不是實測值；公斤數＝倍數 × 頭重。前傾角＝站直 CVA 參考值 − 目前 CVA，再對照上述角度內插，這個換算需要用人工量測校正。</p>
+ </details>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+// 分頁
+const TABS=[...document.querySelectorAll('[role=tab]')];
+function showTab(t){TABS.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on})}
+TABS.forEach((b,i)=>{b.onclick=()=>showTab(b);b.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=TABS[(i+d+TABS.length)%TABS.length];showTab(n);n.focus()}}});
+const PTS=[[0,1],[15,2.4],[30,3.6],[45,4.4],[60,5.4]];
+const HWK='spine-passbook-hw';
+try{const h=localStorage.getItem(HWK);if(h)document.getElementById('hw').value=h}catch(e){}
+const hw=()=>{const v=+document.getElementById('hw').value;return v>0?v:5};
+let segs=[];
+const KEY='spine-passbook-v1';
+try{const r=localStorage.getItem(KEY);if(r)segs=JSON.parse(r)||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(segs))}catch(e){}};
+const cfg=()=>({thr:+$('thr').value,neu:+$('neu').value,sdT:+$('sdT').value,dayT:+$('dayT').value,sdH:+$('sdH').value,sev:+$('sev').value});
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function loadOf(cva){const f=Math.max(0,Math.min(60,cfg().neu-cva));
+ for(let i=1;i<PTS.length;i++){const[a,x]=PTS[i-1],[b,y]=PTS[i];if(f<=b)return x+(y-x)*(f-a)/(b-a)}return 5.4}
+const flexOf=c=>Math.max(0,Math.min(60,cfg().neu-c));
+function status(c){const t=cfg().thr;return c>=t?['良好','var(--tl)']:c>=t-8?['注意','var(--wn)']:['過低','var(--bd)']}
+function live(){
+ const c=+$('cva').value,s=+$('sd').value,k=loadOf(c),[t,col]=status(c);
+ const r=c*Math.PI/180,ex=60+95*Math.cos(r),ey=190-95*Math.sin(r);
+ $('neck').setAttribute('x2',ex);$('neck').setAttribute('y2',ey);
+ $('head').setAttribute('cx',ex+18*Math.cos(r)*.6);$('head').setAttribute('cy',ey-18*Math.sin(r)*.6-6);
+ $('ear').setAttribute('cx',ex);$('ear').setAttribute('cy',ey);
+ $('arc').setAttribute('d',`M 100 190 A 40 40 0 0 0 ${60+40*Math.cos(r)} ${190-40*Math.sin(r)}`);
+ $('cvat').textContent=c.toFixed(0)+'°';
+ $('kg').textContent=k.toFixed(1);$('kgEst').textContent='約 '+(k*hw()).toFixed(1)+' kg（頭重 '+hw().toFixed(1)+' kg）';$('hwV').textContent=hw().toFixed(1)+' kg';$('st').textContent=t+'・前傾約 '+flexOf(c).toFixed(0)+'°';
+ $('out').style.setProperty('--c',col);$('cvaV').textContent=c.toFixed(1)+'°';
+ $('sdV').textContent=(s>0?'右低 ':s<0?'左低 ':'')+Math.abs(s).toFixed(1)+'%';
+}
+function days(){const m={};segs.forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
+ return Object.keys(m).sort().map(d=>{const a=m[d],T=a.reduce((p,s)=>p+s.m,0),w=f=>a.reduce((p,s)=>p+s.m*f(s),0)/T;
+  const good=a.filter(s=>s.cva>=cfg().thr).reduce((p,s)=>p+s.m,0),exp=a.reduce((p,s)=>p+s.m*(loadOf(s.cva)-1),0);
+  return{d,T,cva:w(s=>s.cva),sd:w(s=>s.sd),load:w(s=>loadOf(s.cva)),good,exp,net:good-exp}})}
+function chart(el,v,o){const W=420,H=170,L=34,B=22,n=Math.max(v.length,1),bw=(W-L-8)/n;
+ const y=x=>H-B-(x-o.min)/(o.max-o.min)*(H-B-8);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.label}">`;
+ [o.min,(o.min+o.max)/2,o.max].forEach(t=>s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="2" y="${y(t)+4}">${t}</text>`);
+ s+=o.lines.map(l=>`<line x1="${L}" x2="${W}" y1="${y(l)}" y2="${y(l)}" stroke="var(--bd)" stroke-dasharray="5 4"/>`).join('');
+ if(!v.length)s+=`<text x="${L+10}" y="${H/2}">還沒有資料，可到「設定」產生虛擬資料</text>`;
+ const pts=v.map((p,i)=>[L+bw*(i+.5),y(p.v)]);
+ if(o.line)s+=`<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+ v.forEach((p,i)=>{const x=pts[i][0];
+  if(!o.line)s+=`<rect x="${x-bw*.32}" y="${y(p.v)}" width="${bw*.64}" height="${H-B-y(p.v)}" fill="${p.c}" rx="3"/>`;
+  else s+=`<circle cx="${x}" cy="${pts[i][1]}" r="4" fill="${p.c}"/>`;
+  s+=`<text x="${x}" y="${H-6}" text-anchor="middle">${p.d.slice(5).replace('-','/')}</text><text x="${x}" y="${pts[i][1]-6}" text-anchor="middle" style="fill:var(--ink)">${p.v.toFixed(1)}</text>`});
+ el.innerHTML=s+'</svg>'}
+function render(){
+ const D=days(),c=cfg(),L=D.slice(-7);
+ $('tbl').innerHTML='<tr><th>日期<th>分鐘<th>平均 CVA<th>負荷 ×頭重<th>存入<th>支出<th>淨額<th>肩高差</tr>'+
+ (L.length?L.map(r=>`<tr><td>${r.d.slice(5).replace('-','/')}<td>${r.T}<td>${r.cva.toFixed(1)}°<td>×${r.load.toFixed(1)}<td>+${r.good.toFixed(0)}<td>−${r.exp.toFixed(0)}<td class="${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${Math.abs(r.net).toFixed(0)}<td>${r.sd>0?'右低 ':r.sd<0?'左低 ':''}${Math.abs(r.sd).toFixed(1)}%</tr>`).join(''):'<tr><td colspan="8" style="text-align:center">尚無資料</tr>');
+ chart($('c1'),L.map(r=>({d:r.d,v:r.cva,c:status(r.cva)[1]})),{min:20,max:70,lines:[c.thr],label:'每日平均顱椎角'});
+ chart($('c2'),L.map(r=>({d:r.d,v:r.sd,c:Math.abs(r.sd)>=c.sdT?'var(--bd)':'var(--tl)'})),{min:-15,max:15,lines:[c.sdT,-c.sdT],line:1,label:'每日肩高差'});
+ let st=0,side=0;
+ if(D.length){const last=D[D.length-1];side=Math.sign(last.sd);
+  for(let i=D.length-1;i>=0;i--){if(Math.abs(D[i].sd)>=c.sdT&&Math.sign(D[i].sd)===side)st++;else break}
+  if(Math.abs(last.sd)<c.sdT)st=0}
+ const a=$('alert'),hot=st>=c.dayT&&st>0;a.className='alert'+(hot?' hot':'');
+ a.innerHTML=hot?`<b>${side>0?'右':'左'}肩比${side>0?'左':'右'}肩低，已連續 ${st} 天超過 ${c.sdT}%。</b><br>建議找學校護理師做一次前彎測驗，並附上這份長期紀錄。`
+  :`目前未達提醒門檻（連續 ${c.dayT} 天、肩高差 ≥ ${c.sdT}%）。已連續超標 ${st} 天。`;
+ live()}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+$('sim').onclick=async()=>{const sk=$('skew').checked,L=[];
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const base=rnd(41,51);
+  for(let j=0,n=4+Math.floor(rnd(0,3));j<n;j++)L.push({d:ds(d),m:Math.round(rnd(20,60)),cva:+(base+rnd(-6,6)).toFixed(1),sd:+((sk?5+(6-i)*.5:0)+rnd(-1.5,1.5)).toFixed(1)})}
+ await clearSegs();await addSegs(L)};
+$('clr').onclick=()=>clearSegs();
+$('add').onclick=()=>{const m=+$('min').value;if(!$('date').value||!(m>0))return;
+ addSegs([{d:$('date').value,m,cva:+$('cva').value,sd:+$('sd').value}])};
+$('exp').onclick=()=>{$('json').value=JSON.stringify(segs.map(clean))};
+$('imp').onclick=()=>{try{const a=JSON.parse($('json').value);
+ if(!Array.isArray(a)||a.some(s=>!s.d||!(s.m>0)||isNaN(s.cva)||isNaN(s.sd)))throw 0;addSegs(a.map(clean));$('json').value=''}
+ catch(e){$('json').value='格式不符，請用 [{"d":"2026-12-15","m":30,"cva":45,"sd":2.1}] 的格式。'}};
+['cva','sd','hw'].forEach(i=>$(i).oninput=live);
+$('hw').onchange=()=>{try{localStorage.setItem(HWK,$('hw').value)}catch(e){}live();if(cloud&&+$('hw').value>0)cloud.setHw(+$('hw').value).catch(cloudErr)};
+['thr','neu','sdT','dayT','sdH','sev'].forEach(i=>$(i).onchange=render);
+let sess=[],tm=null,over=0,ac=null;
+const lim=()=>+$('lim').value||2.4,mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('bsz').value)||10);
+function buckets(){const b=[];for(let i=0;i<sess.length;i+=bsz()){const a=sess.slice(i,i+bsz());if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:av(x=>x.sd),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
+function renderSess(){const b=buckets(),t=cfg().thr;
+ if(!b.length){$('ssum').textContent='尚未開始偵測。';chart($('s1'),[],{min:20,max:70,lines:[t],label:'每段平均 CVA'});chart($('s2'),[],{min:0,max:100,lines:[50],line:1,label:'每段良好坐姿比例'});return}
+ const f=b[0],l=b[b.length-1],d=l.cva-f.cva;
+ $('ssum').innerHTML=`已偵測約 ${(sess.length*mpt()).toFixed(0)} 分鐘。CVA <b>${f.cva.toFixed(1)}° → ${l.cva.toFixed(1)}°</b>（${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}°），良好坐姿 <b>${f.ratio.toFixed(0)}% → ${l.ratio.toFixed(0)}%</b>。`;
+ const L=b.slice(-12),o=b.length-L.length;
+ chart($('s1'),L.map((x,i)=>({d:'0000-'+(o+i+1),v:x.cva,c:status(x.cva)[1]})),{min:20,max:70,lines:[t],label:'每段平均 CVA'});
+ chart($('s2'),L.map((x,i)=>({d:'0000-'+(o+i+1),v:x.ratio,c:x.ratio>=50?'var(--tl)':'var(--bd)'})),{min:0,max:100,lines:[50],line:1,label:'每段良好坐姿比例'})}
+function beep(u){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440+u*440;g.gain.value=.03+.25*u;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}catch(e){}}
+function alertOut(load,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min(1,Math.max(0,(load-lim())/1.2));
+ W.className='';L.style.opacity=.15;L.style.boxShadow='none';T.className='';
+ if(!fire){T.textContent=`負荷 ×${load.toFixed(1)} 頭重，在可接受範圍。`;return}
+ if($('mL').checked){L.style.opacity=.35+.65*u;L.style.boxShadow=`0 0 ${12+40*u}px #ffcc00`}
+ if($('mT').checked){T.className='hot';T.textContent=`負荷 ×${load.toFixed(1)} 頭重，超過警戒：請把頭抬起、背靠椅背。`}else T.textContent='';
+ if($('mS').checked)beep(u);
+ if($('mV').checked){void W.offsetWidth;W.className='buzz';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
+function tick(){let c=+$('cva').value,s=+$('sd').value;
+ if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
+  $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
+ live();sess.push({cva:c,sd:s});const k=loadOf(c);over=k>=lim()?over+1:0;
+ alertOut(k,over>=(+$('hold').value||1));renderSess()}
+function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';alertOut(0,false);$('toast').textContent='已停止偵測。可按「存入存摺」。'}
+$('go').onclick=()=>{if(tm){stopS();return}
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
+ sess=[];over=0;$('go').textContent='停止偵測';tm=setInterval(tick,1000);tick()};
+$('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
+ const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:+b.sd.toFixed(1)}));
+ sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
+function assess(){const A=days(),R=A.slice(-3),c=cfg(),sym=document.querySelectorAll('.sym:checked').length,why=[];let lv=0,st=0;
+ if(A.length){const sd=A[A.length-1].sd,sg=Math.sign(sd);if(Math.abs(sd)>=c.sdT)for(let i=A.length-1;i>=0;i--){if(Math.abs(A[i].sd)>=c.sdT&&Math.sign(A[i].sd)===sg)st++;else break}}
+ const T=R.reduce((p,r)=>p+r.T,0),ratio=T?R.reduce((p,r)=>p+r.good,0)/T:1,avg=T?R.reduce((p,r)=>p+r.cva*r.T,0)/T:99,sdl=A.length?Math.abs(A[A.length-1].sd):0;
+ if(sym){lv=3;why.push('有疼痛、麻木或無力等症狀')}
+ if(st>=c.dayT&&sdl>=c.sdH){lv=3;why.push(`肩高差 ${sdl.toFixed(1)}%（≥ ${c.sdH}%）已連續 ${st} 天`)}
+ if(R.length>=3&&avg<c.sev&&ratio<.2){lv=3;why.push(`近 3 天平均 CVA ${avg.toFixed(1)}°（< ${c.sev}°）且良好坐姿僅 ${(ratio*100).toFixed(0)}%`)}
+ if(lv<2&&st>=c.dayT){lv=2;why.push(`肩高差已連續 ${st} 天超過 ${c.sdT}%`)}
+ if(lv<1&&R.length&&ratio<.5){lv=1;why.push(`近 ${R.length} 天良好坐姿比例 ${(ratio*100).toFixed(0)}%`)}
+ let M=[['良好','目前沒有超標，繼續保持並每天記錄。'],['建議改善','開啟提醒、每 50 分鐘起身伸展，一週後再看趨勢。'],['建議找學校護理師','請護理師做前彎測驗，並附上這份長期紀錄。'],['建議就醫評估','請盡快到醫院骨科或復健科檢查，並帶上這份紀錄。']][lv];
+ if(!A.length&&!lv)M=['尚無資料','先偵測並存入存摺，或到「設定」產生虛擬資料。'];
+ const e=$('risk');e.className='alert'+(lv>=2?' hot':'');e.innerHTML=`<b>${M[0]}</b>${why.length?'<br>依據：'+why.join('；'):''}<br>${M[1]}`}
+const _r=render;render=function(){_r();assess()};
+document.querySelectorAll('.sym').forEach(x=>x.onchange=assess);
+// ===== 帳號與雲端同步（Firebase，Google 登入）=====
+let cloud=null,unsub=null;
+const clean=s=>({d:String(s.d),m:+s.m,cva:+s.cva,sd:+s.sd});
+function acct(line,box,hot){$('acctLine').textContent=line;const b=$('acctBox');b.textContent=box;b.className='alert'+(hot?' hot':'');b.style.background=hot?'':'var(--sf2)'}
+function cloudErr(e){acct('同步發生問題，請稍後重新整理。','同步發生問題：'+((e&&e.message)||'無法連線')+'。這次的變更可能還沒存到雲端。',true)}
+function loginUI(on){$('login').hidden=on;$('logout').hidden=!on;$('loginTop').textContent=on?'登出':'用 Google 登入'}
+async function addSegs(L){
+ if(!cloud){segs=segs.concat(L);save();render();return}
+ try{for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(s=>cloud.add(clean(s))))}catch(e){cloudErr(e)}}
+async function clearSegs(){
+ if(!cloud){segs=[];save();render();return}
+ const ids=segs.map(s=>s._id).filter(Boolean);
+ try{for(let i=0;i<ids.length;i+=6)await Promise.all(ids.slice(i,i+6).map(id=>cloud.del(id)))}catch(e){cloudErr(e)}}
+// 由下方 Firebase 模組呼叫
+window.spineCloud={
+ acct,loginUI,
+ signedOut(){if(unsub){unsub();unsub=null}cloud=null;loginUI(false);
+  try{const r=localStorage.getItem(KEY);segs=r?JSON.parse(r)||[]:[]}catch(e){segs=[]}render();
+  acct('目前沒有登入，紀錄只存在這台裝置。','目前沒有登入，紀錄只存在這台裝置。用 Google 帳號登入後，就能在手機、平板、電腦之間同步。')},
+ async signedIn(C,name){loginUI(true);acct('正在讀取雲端紀錄…','正在讀取雲端紀錄…');
+  try{const hv=await C.getHw();if(hv>0){$('hw').value=hv;live()}}catch(e){}
+  let first=true;const tmo=setTimeout(()=>acct('雲端資料還連不上，先顯示這台裝置的紀錄。','雲端資料暫時連不上，畫面上可能不是最新的紀錄。',true),10000);
+  unsub=C.listen(async(list,fromCache)=>{
+   if(fromCache)return;clearTimeout(tmo);
+   const local=segs.filter(s=>!s._id);cloud=C;segs=list;render();
+   if(first){first=false;
+    acct('☁︎ 已登入'+(name?' '+name:'')+'，紀錄會同步到你的每台裝置。','☁︎ 已用 Google 帳號登入'+(name?'：'+name:'')+'。紀錄會自動存到雲端，用同一個帳號在其他裝置登入，就會看到一樣的存摺。');
+    let moved=false;try{moved=localStorage.getItem(KEY+'-moved-'+C.uid)==='1'}catch(e){}
+    if(!list.length&&local.length&&!moved){await addSegs(local);try{localStorage.setItem(KEY+'-moved-'+C.uid,'1')}catch(e){}}}
+  },e=>{clearTimeout(tmo);cloud=null;cloudErr(e)})}
+};
+renderSess();
+$('date').value=ds(new Date());
+render();
+</script>
+<script type="module">
+// ====== 把 Firebase 主控台給你的設定貼在這裡 ======
+const firebaseConfig = {
+  apiKey: "AIzaSyAyjLfpZfzrfoFaCAKZyiNgKuxUsI4sCQQ",
+  authDomain: "spine-cencer.firebaseapp.com",
+  projectId: "spine-cencer",
+  storageBucket: "spine-cencer.firebasestorage.app",
+  messagingSenderId: "1093635334637",
+  appId: "1:1093635334637:web:6de3f8c502b3656ad2c7e4"
+};
+// ==================================================
+const V='13.5.1',B='https://www.gstatic.com/firebasejs/'+V+'/';
+const S=window.spineCloud;
+if(!firebaseConfig.apiKey){
+  S.acct('尚未設定 Firebase，紀錄只存在這台裝置。','尚未設定 Firebase：請把 Firebase 專案設定貼進 index.html 下方的 firebaseConfig。',true);
+  for(const id of ['login','loginTop'])document.getElementById(id).onclick=()=>alert('請先在 index.html 填入 Firebase 設定。');
+}else{
+ try{
+  const {initializeApp}=await import(B+'firebase-app.js');
+  const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,onAuthStateChanged}=await import(B+'firebase-auth.js');
+  const {getFirestore,collection,doc,addDoc,deleteDoc,setDoc,getDoc,onSnapshot}=await import(B+'firebase-firestore.js');
+  const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app),prov=new GoogleAuthProvider();
+  const login=async()=>{try{await signInWithPopup(auth,prov)}catch(e){
+    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return signInWithRedirect(auth,prov);
+    if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')S.acct('登入失敗','登入失敗：'+e.message,true)}};
+  document.getElementById('login').onclick=login;
+  document.getElementById('logout').onclick=()=>signOut(auth);
+  document.getElementById('loginTop').onclick=()=>auth.currentUser?signOut(auth):login();
+  onAuthStateChanged(auth,u=>{
+   if(!u){S.signedOut();return}
+   const me=doc(fs,'users',u.uid),col=collection(me,'segs');
+   S.signedIn({uid:u.uid,
+    add:v=>addDoc(col,v),
+    del:id=>deleteDoc(doc(col,id)),
+    setHw:hw=>setDoc(me,{hw},{merge:true}),
+    getHw:async()=>{const p=await getDoc(me);return p.exists()?+p.data().hw:0},
+    listen:(cb,err)=>onSnapshot(col,{includeMetadataChanges:true},q=>cb(q.docs.map(d=>Object.assign({_id:d.id},d.data())),q.metadata.fromCache),err)
+   },u.displayName||'');
+  });
+ }catch(e){S.acct('無法載入登入功能，紀錄只存在這台裝置。','無法載入 Firebase：'+(e.message||e),true)}
+}
+</script>
+</body>
+</html>
