@@ -1,176 +1,264 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <title>脊椎健康存摺</title>
-<meta name="claude:search" content="脊椎健康存摺是一個坐姿與頸椎負荷的紀錄儀表板。使用者用滑桿或虛擬測資輸入顱椎角與肩高差，頁面估算頸椎負荷是頭部重量的幾倍、累積每日存摺並提示側彎篩檢。也可稱為坐姿監測、姿勢追蹤、脊椎健康日記。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f2f2f7">
 <style>
-:root{--bg:#f2f2f7;--sf:#fff;--sf2:#eeeef0;--ink:#1d1d1f;--mu:#6e6e73;--ln:rgba(60,60,67,.22);--tl:#248a3d;--tl2:rgba(52,199,89,.14);--wn:#d97f00;--bd:#d70015;--bd2:rgba(255,59,48,.12);--ac:#007aff;
-color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f2f2f7;--sf:#fff;--sf2:#f2f2f7;--ink:#1c1c1e;--mu:#6e6e73;--ln:rgba(60,60,67,.14);--tl:#248a3d;--tl2:#e8f6ec;--wn:#c46a00;--wn2:#fff4e5;--bd:#d70015;--bd2:#ffebee;--ac:#007aff;--ac2:#e5f0ff;--pu:#5e5ce6;--te:#0a8f9c;
+color-scheme:light}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-main{max-width:620px;margin:0 auto;padding:28px 16px 56px}
-h1{font:700 34px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC",sans-serif;margin:0 0 4px;letter-spacing:-.02em}
-h2{font-size:13px;font-weight:400;color:var(--mu);text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px}
-.sub{color:var(--mu);margin:0 0 18px;font-size:15px}
-.tabs{display:flex;gap:2px;background:rgba(118,118,128,.12);border-radius:10px;padding:2px;margin:0 0 20px;position:sticky;top:8px;z-index:5;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
-.tabs button{flex:1;background:transparent;border:0;color:var(--ink);padding:6px 4px;font-size:13px;font-weight:500;border-radius:8px;transition:background .2s}
-.tabs button[aria-selected="true"]{background:#fff;color:#1d1d1f;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 104px)}
+/* 頁首 */
+.top{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#34c3c9,#007aff);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,122,255,.25);flex:none}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.brand span{display:block;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loginTop{background:var(--sf);color:var(--ac);font-size:14px;padding:8px 14px;border-radius:99px;box-shadow:0 1px 3px rgba(0,0,0,.08);flex:none}
+.lt{font:800 32px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC",sans-serif;letter-spacing:-.03em;margin:18px 0 14px}
+.sec{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:26px 2px 10px;display:flex;align-items:baseline;gap:8px}
+.sec small{font-size:13px;font-weight:400;color:var(--mu)}
+/* 底部分頁列 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:rgba(249,249,251,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid rgba(0,0,0,.12);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}
+.tabs button{flex:1;max-width:150px;background:none;color:#8e8e93;border:0;padding:4px 0 2px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
+.tabs button svg{width:26px;height:26px}
+.tabs button[aria-selected="true"]{color:var(--ac)}
 [role=tabpanel][hidden]{display:none}
-.card{background:var(--sf);border:0;box-shadow:0 1px 2px rgba(0,0,0,.04);border-radius:12px;padding:16px;margin-bottom:22px}
-.hero{display:flex;gap:12px;align-items:center}
-.big{font:700 60px/1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",sans-serif;color:var(--c,var(--tl));letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.big small{font-size:18px;font-weight:600;margin-left:4px;letter-spacing:0}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px;color:var(--c,var(--tl));background:color-mix(in srgb,var(--c,var(--tl)) 18%,transparent);margin-top:8px}
+/* 卡片 */
+.card{background:var(--sf);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.ch{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:0 0 12px}
+.ch i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;font-style:normal;color:#fff}
+.ch em{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mu)}
+/* 即時偵測主卡 */
+.hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.gauge{position:relative;width:min(56vw,230px);aspect-ratio:1;justify-self:center}
+.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+.gauge .trk{stroke:var(--sf2)}
+.gauge #ring{stroke:var(--c,var(--tl));transition:stroke-dasharray .5s ease,stroke .3s}
+.gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gc .gl{font-size:13px;color:var(--mu)}
+.big{font:800 54px/1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",sans-serif;color:var(--c,var(--tl));letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:2px 0}
+.big small{font-size:26px;font-weight:700;margin-right:1px}
+.gc .gu{font-size:14px;font-weight:600;color:var(--c,var(--tl))}
+.side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.figbox{background:var(--sf2);border-radius:16px;padding:6px 6px 0}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:13px;color:var(--c,var(--tl));background:color-mix(in srgb,var(--c,var(--tl)) 13%,transparent);white-space:nowrap}
+#kgEst{font-size:13px;color:var(--mu);text-align:center;margin-top:4px}
+@media(max-width:480px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}.figbox svg{width:110px;height:106px}}
+/* 表單 */
 label{display:block;font-size:15px;color:var(--ink);margin-top:12px}
-label b{color:var(--mu);font-weight:400;float:right}
-input[type=range]{width:100%;accent-color:var(--ac);margin-top:6px}
-input[type=number],input[type=date],textarea,select{width:100%;padding:9px 12px;border:0;border-radius:10px;background:var(--sf2);color:var(--ink);font:inherit;font-size:16px}
+label b{color:var(--mu);font-weight:500;float:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:6px 0 0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bd),#ff9500 35%,#34c759 65%,#34c759)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bd),#ff9500 35%,#34c759 65%,#34c759)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06);margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+input#sd::-webkit-slider-runnable-track{background:#e5e5ea}input#sd::-moz-range-track{background:#e5e5ea}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-top:2px}
+input[type=number],input[type=date],textarea,select{width:100%;padding:10px 12px;border:0;border-radius:12px;background:var(--sf2);color:var(--ink);font:inherit;font-size:16px}
 textarea{min-height:84px;font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace}
-input[type=checkbox]{accent-color:var(--tl);width:18px;height:18px}
+input[type=checkbox]{accent-color:#34c759;width:20px;height:20px;flex:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.row>*{flex:1;min-width:100px}
-.row label{font-size:13px;color:var(--mu)}
-button{font:inherit;font-size:16px;font-weight:600;padding:9px 16px;border-radius:10px;border:0;background:var(--ac);color:#fff;cursor:pointer;transition:opacity .15s}
-button:active{opacity:.7}
-button.ghost{background:rgba(0,122,255,.1);color:var(--ac)}
-button.wide{width:100%;padding:14px;font-size:17px;border-radius:14px}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(0,122,255,.5);outline-offset:2px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
-th{color:var(--mu);font-weight:500;font-size:12px;padding:6px 8px;text-align:right;border-bottom:.5px solid var(--ln)}
-td{padding:10px 8px;border-bottom:.5px solid var(--ln);text-align:right;font-variant-numeric:tabular-nums}
-tr:last-child td{border-bottom:0}
-th:first-child,td:first-child{text-align:left}
-.pos{color:var(--tl);font-weight:600}.neg{color:var(--bd);font-weight:600}
-.alert{border-radius:12px;padding:12px 14px;background:var(--tl2)}
+.row>*{flex:1;min-width:110px}
+.row label,.cfg label{font-size:13px;color:var(--mu)}
+button{font:inherit;font-size:16px;font-weight:600;padding:11px 16px;border-radius:12px;border:0;background:var(--ac);color:#fff;cursor:pointer;transition:transform .1s,opacity .15s}
+button:active{transform:scale(.98);opacity:.85}
+button.ghost{background:var(--ac2);color:var(--ac)}
+button.wide{width:100%;padding:16px;font-size:17px;border-radius:16px}
+button.danger{background:var(--bd2);color:var(--bd)}
+#go{background:linear-gradient(135deg,#0a84ff,#5e5ce6);box-shadow:0 6px 16px rgba(10,132,255,.3)}
+#go.on{background:#1c1c1e;box-shadow:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid rgba(0,122,255,.45);outline-offset:2px}
+.alert{border-radius:14px;padding:12px 14px;background:var(--tl2);font-size:15px}
 .alert.hot{background:var(--bd2)}
-.alert b{font-weight:600}
+.alert b{font-weight:700}
 .note{font-size:13px;color:var(--mu)}
 svg text{fill:var(--mu);font-size:11px;font-family:inherit}
-details{margin-top:14px;border-top:.5px solid var(--ln);padding-top:12px}
-details summary{cursor:pointer;font-weight:400;color:var(--ac);font-size:15px;list-style:none}
+details{margin-top:12px;border-top:.5px solid var(--ln);padding-top:12px}
+details summary{cursor:pointer;color:var(--ink);font-size:15px;list-style:none;display:flex;justify-content:space-between}
 details summary::-webkit-details-marker{display:none}
-details summary::after{content:" ›";display:inline-block;transition:transform .2s}
+details summary::after{content:"›";color:#c7c7cc;font-size:20px;line-height:1;transition:transform .2s}
 details[open] summary::after{transform:rotate(90deg)}
 .cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.cfg label{font-size:13px;color:var(--mu)}
-.chk{display:flex;gap:8px;align-items:center;margin:6px 0;color:var(--ink);font-size:15px}
-.mon{display:flex;gap:12px;align-items:center;margin:0 0 14px}
-#lamp{width:48px;height:48px;border-radius:50%;background:#ffcc00;opacity:.15;flex:none;transition:opacity .3s,box-shadow .3s}
-#wrist{padding:6px 10px;border-radius:14px;background:var(--sf2);font-size:12px;flex:none;text-align:center;color:var(--mu)}
-#wrist.buzz{color:var(--bd);font-weight:600;box-shadow:0 0 0 2px var(--bd)}
+.chk{display:flex;gap:10px;align-items:center;margin:0;padding:11px 0;color:var(--ink);font-size:15px;border-bottom:.5px solid var(--ln)}
+.chk:last-of-type{border-bottom:0}
+.toggles{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.toggles .chk{border-bottom:0;padding:8px 0}
+/* 提醒裝置 */
+.mon{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
+.dev{background:var(--sf2);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--mu);flex:none;width:64px}
+#lamp{width:30px;height:30px;border-radius:50%;background:#ffcc00;opacity:.2;transition:opacity .3s,box-shadow .3s}
+#wrist{width:22px;height:30px;border-radius:7px;border:3px solid #c7c7cc;transition:border-color .2s}
+#wrist.buzz{border-color:var(--bd)}
 @media(prefers-reduced-motion:no-preference){#wrist.buzz{animation:bz .15s linear 4}}
-@keyframes bz{50%{transform:translateX(4px)}}
+@keyframes bz{50%{transform:translateX(3px)}}
+#toast{flex:1;padding:10px 14px;border-radius:14px;background:var(--sf2);font-size:15px;display:flex;align-items:center}
+#toast.hot{background:var(--bd2);color:var(--bd);font-weight:600}
+.sess{display:flex;gap:10px;align-items:center;margin-top:12px}
+.sess #ssum{flex:1}
+.sess #sv{flex:none;padding:10px 14px;font-size:15px}
+/* 數字方塊 */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--sf2);border-radius:12px;padding:10px 12px}
-.sl{font-size:12px;color:var(--mu)}
-.sv{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat{background:var(--sf2);border-radius:14px;padding:12px}
+.sl{font-size:12px;color:var(--mu);font-weight:600}
+.sv{font:800 26px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Rounded",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
 .sd{font-size:12px;color:var(--mu);min-height:18px}
 .sd.up{color:var(--tl)}.sd.dn{color:var(--bd)}
-.tips{margin:0;padding-left:20px}.tips li{margin:6px 0}.tips b{font-weight:600}
-#toast{flex:1;padding:10px 14px;border-radius:12px;background:var(--sf2);font-size:15px}
-#toast.hot{background:var(--bd2);color:var(--bd);font-weight:600}
+.c-g{color:var(--tl)}.c-r{color:var(--bd)}.c-b{color:var(--ac)}
+.tips{margin:0;padding:0;list-style:none;counter-reset:t}
+.tips li{position:relative;padding:12px 0 12px 40px;border-bottom:.5px solid var(--ln);font-size:15px;counter-increment:t}
+.tips li:last-child{border-bottom:0}
+.tips li::before{content:counter(t);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;background:var(--ac2);color:var(--ac);font-weight:700;font-size:14px;display:grid;place-items:center}
+.tips b{font-weight:700;display:block}
+/* 存摺 */
+.bal{background:linear-gradient(140deg,#0a84ff,#5e5ce6 60%,#bf5af2);color:#fff;border-radius:22px;padding:20px;margin-bottom:12px;box-shadow:0 10px 24px rgba(94,92,230,.25)}
+.bal .bl{font-size:13px;opacity:.85}
+.bal .bv{font:800 44px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 12px}
+.bal .bv small{font-size:18px;font-weight:600;margin-left:4px}
+.bal .bs{display:flex;gap:10px}
+.bal .bs div{flex:1;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;font-size:12px}
+.bal .bs b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.day{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:.5px solid var(--ln)}
+.day:last-child{border-bottom:0}
+.dd{text-align:center;background:var(--sf2);border-radius:12px;padding:6px 0;line-height:1.15}
+.dd b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.dd span{font-size:11px;color:var(--mu)}
+.dm .bar{height:8px;border-radius:4px;background:#e5e5ea;overflow:hidden;margin:4px 0 5px}
+.dm .bar i{display:block;height:100%;border-radius:4px;background:#34c759}
+.dm .t{font-size:13px;color:var(--mu)}
+.dm .t b{color:var(--ink);font-weight:600}
+.dn2{font:700 18px/1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded",sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.dn2 small{display:block;font-size:11px;font-weight:400;color:var(--mu);margin-top:3px}
+.pos{color:var(--tl)}.neg{color:var(--bd)}
+.empty{text-align:center;color:var(--mu);padding:20px 0;font-size:15px}
+.foot{font-size:12px;color:var(--mu);margin:16px 4px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>脊椎健康存摺</h1>
-<p class="sub">偵測坐姿、提醒抬頭，並把每天的頸椎負荷記成一本存摺。</p>
-<div style="display:flex;gap:10px;align-items:center;margin:-8px 0 16px"><p class="note" id="acctLine" style="margin:0;flex:1">紀錄存在這台裝置。</p><button id="loginTop" class="ghost" style="padding:6px 12px;font-size:14px;flex:none">用 Google 登入</button></div>
+<header class="top">
+ <div class="logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2" width="6" height="3.2" rx="1.4"/><rect x="8.4" y="6.4" width="7.2" height="3.4" rx="1.5"/><rect x="8" y="11" width="8" height="3.6" rx="1.6"/><rect x="7.6" y="15.8" width="8.8" height="3.8" rx="1.7"/><rect x="9.4" y="20.6" width="5.2" height="2" rx="1"/></svg></div>
+ <div class="brand"><b>脊椎健康存摺</b><span id="acctLine">紀錄存在這台裝置。</span></div>
+ <button id="loginTop">用 Google 登入</button>
+</header>
 
-<div class="tabs" role="tablist" aria-label="頁面分區">
- <button role="tab" id="t-now" aria-controls="p-now" aria-selected="true">即時偵測</button>
- <button role="tab" id="t-book" aria-controls="p-book" aria-selected="false" tabindex="-1">我的存摺</button>
- <button role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">健康提醒</button>
- <button role="tab" id="t-set" aria-controls="p-set" aria-selected="false" tabindex="-1">設定</button>
-</div>
+<nav class="tabs" role="tablist" aria-label="頁面分區">
+ <button role="tab" id="t-now" aria-controls="p-now" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12L17 12h4"/></svg>即時偵測</button>
+ <button role="tab" id="t-book" aria-controls="p-book" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>我的存摺</button>
+ <button role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>健康提醒</button>
+ <button role="tab" id="t-set" aria-controls="p-set" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
+</nav>
 
 <!-- 即時偵測 -->
 <div role="tabpanel" id="p-now" aria-labelledby="t-now">
- <section class="card">
+ <h1 class="lt">即時偵測</h1>
+ <section class="card" id="out">
   <div class="hero">
-   <svg id="fig" viewBox="0 0 240 230" width="150" height="144" role="img" aria-label="側面頭頸示意">
-    <line x1="60" y1="228" x2="60" y2="190" stroke="var(--mu)" stroke-width="9" stroke-linecap="round"/>
-    <line x1="60" y1="190" x2="215" y2="190" stroke="var(--ln)" stroke-width="2" stroke-dasharray="5 4"/>
-    <path id="arc" fill="none" stroke="var(--bd)" stroke-width="2"/>
-    <line id="neck" x1="60" y1="190" stroke="var(--ac)" stroke-width="8" stroke-linecap="round"/>
-    <circle id="head" r="26" fill="var(--sf2)" stroke="var(--ink)" stroke-width="3"/>
-    <circle id="ear" r="4.5" fill="var(--bd)"/>
-    <circle cx="60" cy="190" r="4.5" fill="var(--bd)"/>
-    <text x="22" y="184">C7</text><text id="cvat" x="100" y="180" style="fill:var(--bd);font-weight:700;font-size:13px"></text>
-   </svg>
-   <div id="out" style="flex:1">
-    <div class="note">頸椎負荷</div>
-    <div class="big"><small style="margin:0 2px 0 0">×</small><span id="kg">0</span><small>倍頭重</small></div>
-    <div class="note" id="kgEst"></div>
+   <div class="gauge">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="395.8 527.8"/><circle id="ring" cx="100" cy="100" r="84" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 527.8"/></svg>
+    <div class="gc"><span class="gl">頸椎負荷</span><div class="big"><small>×</small><span id="kg">0</span></div><span class="gu">倍頭重</span></div>
+   </div>
+   <div class="side">
+    <div class="figbox">
+     <svg id="fig" viewBox="0 0 240 230" width="132" height="126" role="img" aria-label="側面頭頸示意">
+      <line x1="60" y1="228" x2="60" y2="190" stroke="#aeaeb2" stroke-width="9" stroke-linecap="round"/>
+      <line x1="60" y1="190" x2="215" y2="190" stroke="#d1d1d6" stroke-width="2" stroke-dasharray="5 4"/>
+      <path id="arc" fill="none" stroke="var(--c,var(--tl))" stroke-width="2.5"/>
+      <line id="neck" x1="60" y1="190" stroke="var(--c,var(--tl))" stroke-width="9" stroke-linecap="round"/>
+      <circle id="head" r="27" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+      <circle id="ear" r="5" fill="var(--c,var(--tl))"/>
+      <circle cx="60" cy="190" r="5" fill="#aeaeb2"/>
+      <text x="22" y="184">C7</text><text id="cvat" x="100" y="180" style="fill:var(--c,var(--tl));font-weight:700;font-size:14px"></text>
+     </svg>
+    </div>
     <span class="pill" id="st"></span>
    </div>
   </div>
-  <label>顱椎角 CVA（越小頭越往前）<b id="cvaV"></b></label>
-  <input id="cva" type="range" min="20" max="70" step="0.5" value="50">
+  <div id="kgEst"></div>
+  <label style="margin-top:16px">顱椎角 CVA<b id="cvaV"></b></label>
+  <input id="cva" type="range" min="20" max="70" step="0.5" value="50" aria-label="顱椎角">
+  <div class="scale"><span>頭往前</span><span>挺直</span></div>
  </section>
 
  <section class="card">
-  <div class="mon"><div id="lamp" role="img" aria-label="模擬檯燈"></div><div id="wrist">手環</div><div id="toast" role="status" aria-live="polite">按下方按鈕開始偵測。</div></div>
+  <div class="mon">
+   <div class="dev"><div id="lamp" role="img" aria-label="模擬檯燈"></div>檯燈</div>
+   <div class="dev"><div id="wrist" role="img" aria-label="模擬手環"></div>手環</div>
+   <div id="toast" role="status" aria-live="polite">按下方按鈕開始偵測。</div>
+  </div>
   <button id="go" class="wide">開始偵測</button>
-  <div id="ssum" class="note" style="margin-top:10px">尚未開始偵測。</div>
-  <button id="sv" class="ghost" style="margin-top:8px;width:100%">存入存摺</button>
+  <div class="sess"><div id="ssum" class="note">尚未開始偵測。</div><button id="sv" class="ghost">存入存摺</button></div>
   <details><summary>本次偵測圖表</summary><div id="s1"></div><div id="s2"></div></details>
  </section>
 </div>
 
 <!-- 我的存摺 -->
 <div role="tabpanel" id="p-book" aria-labelledby="t-book" hidden>
- <section class="card"><h2>最近 7 天</h2><div class="scroll"><table id="tbl"></table></div>
-  <p class="note">存入＝良好坐姿分鐘；支出＝分鐘 × (負荷倍數 − 1)；淨額＝存入 − 支出。</p></section>
- <section class="card"><h2>每日平均 CVA</h2><div id="c1"></div></section>
+ <h1 class="lt">我的存摺</h1>
+ <section class="bal">
+  <div class="bl">最近 7 天淨額</div>
+  <div class="bv"><span id="bkNet">0</span><small>分</small></div>
+  <div class="bs"><div>存入（良好坐姿）<b id="bkIn">+0</b></div><div>支出（頸椎負擔）<b id="bkOut">−0</b></div></div>
+ </section>
+ <section class="card"><div class="ch">每日明細<em>點數＝分鐘</em></div><div id="tbl"></div></section>
+ <section class="card"><div class="ch">每日平均 CVA<em>虛線＝良好門檻</em></div><div id="c1"></div></section>
+ <p class="foot">存入＝良好坐姿分鐘；支出＝分鐘 × (負荷倍數 − 1)，也就是超出頭部本身重量的部分；淨額＝存入 − 支出。</p>
 </div>
 
 <!-- 健康提醒 -->
 <div role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
- <section class="card"><h2>本週姿勢報告</h2>
-  <p class="note" id="wkRange" style="margin:-4px 0 10px"></p>
+ <h1 class="lt">健康提醒</h1>
+ <section class="card"><div class="ch">本週姿勢報告<em id="wkRange"></em></div>
   <div class="stats">
-   <div class="stat"><div class="sl">良好坐姿</div><div class="sv" id="wkGood">–</div><div class="sd" id="wkGoodD"></div></div>
-   <div class="stat"><div class="sl">平均頸椎負荷</div><div class="sv" id="wkLoad">–</div><div class="sd" id="wkLoadD"></div></div>
-   <div class="stat"><div class="sl">低頭時間</div><div class="sv" id="wkBad">–</div><div class="sd" id="wkBadD"></div></div>
+   <div class="stat"><div class="sl">良好坐姿</div><div class="sv c-g" id="wkGood">–</div><div class="sd" id="wkGoodD"></div></div>
+   <div class="stat"><div class="sl">平均負荷</div><div class="sv c-b" id="wkLoad">–</div><div class="sd" id="wkLoadD"></div></div>
+   <div class="stat"><div class="sl">每天低頭</div><div class="sv c-r" id="wkBad">–</div><div class="sd" id="wkBadD"></div></div>
   </div>
   <div id="wkSum" class="alert" style="margin-top:12px"></div>
  </section>
- <section class="card"><h2>給你的建議</h2><ol id="tips" class="tips"></ol></section>
- <section class="card"><h2>身體警訊</h2>
-  <p class="note" style="margin:-4px 0 6px">有下面任何一項，就不只是姿勢問題，請勾選：</p>
+ <h2 class="sec">給你的建議</h2>
+ <section class="card"><ol id="tips" class="tips"></ol></section>
+ <h2 class="sec">側彎篩檢</h2>
+ <section class="card"><div id="alert" class="alert"></div>
+  <details><summary>每日肩高差圖</summary><div id="c2"></div></details></section>
+ <h2 class="sec">身體警訊 <small>有任何一項請勾選</small></h2>
+ <section class="card">
   <label class="chk"><input type="checkbox" class="sym"> 頸部或背部疼痛超過 2 週</label>
   <label class="chk"><input type="checkbox" class="sym"> 手臂或手指麻木、無力</label>
   <label class="chk"><input type="checkbox" class="sym"> 夜間痛醒或疼痛逐漸加重</label>
   <div id="risk" class="alert" style="margin-top:10px"></div></section>
- <section class="card"><h2>側彎篩檢</h2><div id="alert" class="alert"></div>
-  <details><summary>每日肩高差圖</summary><div id="c2"></div></details></section>
- <p class="note">這是依長期姿勢紀錄做的篩檢提示，不是診斷。門檻為暫定值，需由護理師或醫師確認。</p>
+ <p class="foot">這是依長期姿勢紀錄做的篩檢提示，不是診斷。門檻為暫定值，需由護理師或醫師確認。</p>
 </div>
 
 <!-- 設定 -->
 <div role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
- <section class="card"><h2>帳號與同步</h2>
+ <h1 class="lt">設定</h1>
+ <h2 class="sec">帳號與同步</h2>
+ <section class="card">
   <div id="acctBox" class="alert" style="background:var(--sf2)">目前沒有登入，紀錄只存在這台裝置。</div>
-  <div class="row" style="margin-top:10px"><button id="login">用 Google 帳號登入</button><button id="logout" class="ghost" hidden>登出</button></div>
-  <p class="note" style="margin:8px 0 0">每個人的紀錄分開存放，只有本人看得到。換手機、平板或電腦，用同一個 Google 帳號登入，就會看到同一份存摺。</p>
- </section>
- <section class="card"><h2>個人資料</h2>
-  <label>頭部重量（kg）<b id="hwV"></b></label>
-  <input id="hw" type="number" min="2" max="10" step="0.1" value="5">
-  <p class="note" style="margin:4px 0 0">不知道頭重時，可用體重 × 8% 估算（例如 60 kg × 8% ≈ 4.8 kg）。</p>
+  <div class="row" style="margin-top:12px"><button id="login">用 Google 帳號登入</button><button id="logout" class="danger" hidden>登出</button></div>
+  <p class="note" style="margin:10px 0 0">每個人的紀錄分開存放，只有本人看得到。換手機、平板或電腦，用同一個 Google 帳號登入，就會看到同一份存摺。</p>
  </section>
 
- <section class="card"><h2>提醒方式</h2>
+ <h2 class="sec">個人資料</h2>
+ <section class="card">
+  <label style="margin-top:0">頭部重量（kg）<b id="hwV"></b></label>
+  <input id="hw" type="number" min="2" max="10" step="0.1" value="5" style="margin-top:6px">
+  <p class="note" style="margin:6px 0 0">不知道頭重時，可用體重 × 8% 估算（例如 60 kg × 8% ≈ 4.8 kg）。</p>
+ </section>
+
+ <h2 class="sec">提醒方式</h2>
+ <section class="card">
   <div class="row">
    <div><label style="margin-top:0">負荷警戒（× 頭重）</label><input id="lim" type="number" step="0.1" value="2.4"></div>
    <div><label style="margin-top:0">連續超過幾秒才提醒</label><input id="hold" type="number" value="3"></div>
   </div>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">
+  <div class="toggles" style="margin-top:8px">
    <label class="chk"><input type="checkbox" id="mS" checked> 聲音</label>
    <label class="chk"><input type="checkbox" id="mL" checked> 燈光</label>
    <label class="chk"><input type="checkbox" id="mV" checked> 手環震動</label>
@@ -178,19 +266,20 @@ details[open] summary::after{transform:rotate(90deg)}
   </div>
  </section>
 
- <section class="card"><h2>測試工具</h2>
-  <p class="note" style="margin-top:0">鏡頭資料尚未接上，目前用虛擬測資或手動輸入。</p>
+ <h2 class="sec">測試工具 <small>鏡頭資料尚未接上</small></h2>
+ <section class="card">
   <div class="row">
    <div><label style="margin-top:0">資料來源</label><select id="src"><option value="sim">虛擬測資</option><option value="man">手動滑桿</option></select></div>
    <div><label style="margin-top:0">虛擬情境</label><select id="scn"><option value="drift">逐漸低頭</option><option value="wave">時好時壞</option><option value="good">穩定良好</option></select></div>
   </div>
-  <label>肩高差（% 肩寬，正值＝右肩較低）<b id="sdV"></b></label>
-  <input id="sd" type="range" min="-15" max="15" step="0.1" value="0">
-  <label class="chk" style="margin-top:8px"><input id="skew" type="checkbox" checked> 模擬右肩逐漸偏低（測試側彎提醒）</label>
-  <div class="row" style="margin-top:10px">
+  <label>肩高差（正值＝右肩較低）<b id="sdV"></b></label>
+  <input id="sd" type="range" min="-15" max="15" step="0.1" value="0" aria-label="肩高差">
+  <label class="chk" style="border:0"><input id="skew" type="checkbox" checked> 模擬右肩逐漸偏低（測試側彎提醒）</label>
+  <div class="row" style="margin-top:4px">
    <button id="sim">產生 7 天虛擬資料</button>
-   <button id="clr" class="ghost">清除全部</button>
+   <button id="clr" class="danger">清除全部</button>
   </div>
+  <p class="note" style="margin:8px 0 0">「產生」會先清掉所有紀錄再填入虛擬資料；登入時雲端紀錄也會一起被清掉。</p>
 
   <details><summary>手動加入一筆紀錄</summary>
    <div class="row" style="margin-top:6px">
@@ -224,9 +313,8 @@ details[open] summary::after{transform:rotate(90deg)}
   </details>
  </section>
 
- <details class="note" style="border:0;margin-top:0"><summary>關於計算方式</summary>
-  <p>本頁是預防與篩檢的原型，不是診斷。負荷以「使用者頭部重量的幾倍」表示，因為頸椎承受的力量會隨每個人的頭重不同而改變。倍數依 Hansraj（2014）的模型換算（0° 為 1 倍，15° ×2.4、30° ×3.6、45° ×4.4、60° ×5.4），用來溝通，不是實測值；公斤數＝倍數 × 頭重。前傾角＝站直 CVA 參考值 − 目前 CVA，再對照上述角度內插，這個換算需要用人工量測校正。</p>
- </details>
+ <h2 class="sec">關於計算方式</h2>
+ <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防與篩檢的原型，不是診斷。負荷以「使用者頭部重量的幾倍」表示，因為頸椎承受的力量會隨每個人的頭重不同而改變。倍數依 Hansraj（2014）的模型換算（0° 為 1 倍，15° ×2.4、30° ×3.6、45° ×4.4、60° ×5.4），用來溝通，不是實測值；公斤數＝倍數 × 頭重。前傾角＝站直 CVA 參考值 − 目前 CVA，再對照上述角度內插，這個換算需要用人工量測校正。</section>
 </div>
 </main>
 <script>
@@ -257,8 +345,8 @@ function live(){
  $('ear').setAttribute('cx',ex);$('ear').setAttribute('cy',ey);
  $('arc').setAttribute('d',`M 100 190 A 40 40 0 0 0 ${60+40*Math.cos(r)} ${190-40*Math.sin(r)}`);
  $('cvat').textContent=c.toFixed(0)+'°';
- $('kg').textContent=k.toFixed(1);$('kgEst').textContent='約 '+(k*hw()).toFixed(1)+' kg（頭重 '+hw().toFixed(1)+' kg）';$('hwV').textContent=hw().toFixed(1)+' kg';$('st').textContent=t+'・前傾約 '+flexOf(c).toFixed(0)+'°';
- $('out').style.setProperty('--c',col);$('cvaV').textContent=c.toFixed(1)+'°';
+ $('kg').textContent=k.toFixed(1);$('kgEst').textContent='頸椎約承受 '+(k*hw()).toFixed(1)+' kg（以頭重 '+hw().toFixed(1)+' kg 計算）';$('hwV').textContent=hw().toFixed(1)+' kg';$('st').textContent=t+'・前傾約 '+flexOf(c).toFixed(0)+'°';
+ $('out').style.setProperty('--c',col);$('ring').setAttribute('stroke-dasharray',(Math.max(.03,Math.min(1,(k-1)/4.4))*395.8).toFixed(1)+' 527.8');$('cvaV').textContent=c.toFixed(1)+'°';
  $('sdV').textContent=(s>0?'右低 ':s<0?'左低 ':'')+Math.abs(s).toFixed(1)+'%';
 }
 function days(){const m={};segs.forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
@@ -267,20 +355,26 @@ function days(){const m={};segs.forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
   return{d,T,cva:w(s=>s.cva),sd:w(s=>s.sd),load:w(s=>loadOf(s.cva)),good,exp,net:good-exp}})}
 function chart(el,v,o){const W=420,H=170,L=34,B=22,n=Math.max(v.length,1),bw=(W-L-8)/n;
  const y=x=>H-B-(x-o.min)/(o.max-o.min)*(H-B-8);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.label}">`;
- [o.min,(o.min+o.max)/2,o.max].forEach(t=>s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="2" y="${y(t)+4}">${t}</text>`);
- s+=o.lines.map(l=>`<line x1="${L}" x2="${W}" y1="${y(l)}" y2="${y(l)}" stroke="var(--bd)" stroke-dasharray="5 4"/>`).join('');
+ [o.min,(o.min+o.max)/2,o.max].forEach(t=>s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#e5e5ea"/><text x="2" y="${y(t)+4}">${t}</text>`);
+ s+=o.lines.map(l=>`<line x1="${L}" x2="${W}" y1="${y(l)}" y2="${y(l)}" stroke="#ff9500" stroke-width="1.5" stroke-dasharray="4 4"/>`).join('');
  if(!v.length)s+=`<text x="${L+10}" y="${H/2}">還沒有資料，可到「設定」產生虛擬資料</text>`;
  const pts=v.map((p,i)=>[L+bw*(i+.5),y(p.v)]);
  if(o.line)s+=`<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
  v.forEach((p,i)=>{const x=pts[i][0];
-  if(!o.line)s+=`<rect x="${x-bw*.32}" y="${y(p.v)}" width="${bw*.64}" height="${H-B-y(p.v)}" fill="${p.c}" rx="3"/>`;
-  else s+=`<circle cx="${x}" cy="${pts[i][1]}" r="4" fill="${p.c}"/>`;
+  if(!o.line)s+=`<rect x="${x-bw*.32}" y="${y(p.v)}" width="${bw*.64}" height="${Math.max(0,H-B-y(p.v))}" fill="${p.c}" rx="${Math.min(8,bw*.2)}"/>`;
+  else s+=`<circle cx="${x}" cy="${pts[i][1]}" r="5" fill="#fff" stroke="${p.c}" stroke-width="2.5"/>`;
   s+=`<text x="${x}" y="${H-6}" text-anchor="middle">${p.d.slice(5).replace('-','/')}</text><text x="${x}" y="${pts[i][1]-6}" text-anchor="middle" style="fill:var(--ink)">${p.v.toFixed(1)}</text>`});
  el.innerHTML=s+'</svg>'}
 function render(){
  const D=days(),c=cfg(),L=D.slice(-7);
- $('tbl').innerHTML='<tr><th>日期<th>分鐘<th>平均 CVA<th>負荷 ×頭重<th>存入<th>支出<th>淨額<th>肩高差</tr>'+
- (L.length?L.map(r=>`<tr><td>${r.d.slice(5).replace('-','/')}<td>${r.T}<td>${r.cva.toFixed(1)}°<td>×${r.load.toFixed(1)}<td>+${r.good.toFixed(0)}<td>−${r.exp.toFixed(0)}<td class="${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${Math.abs(r.net).toFixed(0)}<td>${r.sd>0?'右低 ':r.sd<0?'左低 ':''}${Math.abs(r.sd).toFixed(1)}%</tr>`).join(''):'<tr><td colspan="8" style="text-align:center">尚無資料</tr>');
+ const WD='日一二三四五六',sumIn=L.reduce((p,r)=>p+r.good,0),sumOut=L.reduce((p,r)=>p+r.exp,0),net=sumIn-sumOut;
+ $('bkNet').textContent=(net>=0?'+':'−')+Math.abs(net).toFixed(0);$('bkIn').textContent='+'+sumIn.toFixed(0);$('bkOut').textContent='−'+sumOut.toFixed(0);
+ $('tbl').innerHTML=L.length?L.slice().reverse().map(r=>{const dt=new Date(r.d+'T00:00'),gr=Math.round(100*r.good/r.T);
+  return `<div class="day"><div class="dd"><b>${r.d.slice(5).replace('-','/')}</b><span>週${WD[dt.getDay()]}</span></div>`+
+  `<div class="dm"><div class="t">良好坐姿 <b>${gr}%</b>・共 ${r.T} 分</div><div class="bar"><i style="width:${gr}%"></i></div>`+
+  `<div class="t">CVA ${r.cva.toFixed(1)}°・負荷 ×${r.load.toFixed(1)}・${r.sd>0?'右肩低 ':r.sd<0?'左肩低 ':'肩高差 '}${Math.abs(r.sd).toFixed(1)}%</div></div>`+
+  `<div class="dn2 ${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${Math.abs(r.net).toFixed(0)}<small>+${r.good.toFixed(0)} / −${r.exp.toFixed(0)}</small></div></div>`}).join('')
+  :'<div class="empty">還沒有紀錄。<br>到「即時偵測」偵測一次，或在「設定」產生虛擬資料。</div>';
  chart($('c1'),L.map(r=>({d:r.d,v:r.cva,c:status(r.cva)[1]})),{min:20,max:70,lines:[c.thr],label:'每日平均顱椎角'});
  chart($('c2'),L.map(r=>({d:r.d,v:r.sd,c:Math.abs(r.sd)>=c.sdT?'var(--bd)':'var(--tl)'})),{min:-15,max:15,lines:[c.sdT,-c.sdT],line:1,label:'每日肩高差'});
  let st=0,side=0;
@@ -329,10 +423,10 @@ function tick(){let c=+$('cva').value,s=+$('sd').value;
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
  live();sess.push({cva:c,sd:s});const k=loadOf(c);over=k>=lim()?over+1:0;
  alertOut(k,over>=(+$('hold').value||1));renderSess()}
-function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';alertOut(0,false);$('toast').textContent='已停止偵測。可按「存入存摺」。'}
+function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';$('go').classList.remove('on');alertOut(0,false);$('toast').textContent='已停止偵測。可按「存入存摺」。'}
 $('go').onclick=()=>{if(tm){stopS();return}
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
- sess=[];over=0;$('go').textContent='停止偵測';tm=setInterval(tick,1000);tick()};
+ sess=[];over=0;$('go').textContent='停止偵測';$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
  const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:+b.sd.toFixed(1)}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
