@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 每個人只能讀寫自己的資料：users/{自己的 uid} 和底下的 segs
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /segs/{segId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['d', 'm', 'cva', 'sd'])
+          && request.resource.data.d is string
+          && request.resource.data.m is number
+          && request.resource.data.cva is number
+          && request.resource.data.sd is number;
+      }
+    }
+  }
+}
