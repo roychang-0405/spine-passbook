@@ -321,7 +321,7 @@ details[open] summary::after{transform:rotate(90deg)}
 const $=id=>document.getElementById(id);
 // 分頁
 const TABS=[...document.querySelectorAll('[role=tab]')];
-function showTab(t){TABS.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on})}
+function showTab(t){TABS.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.getAttribute('aria-controls')).hidden=!on});window.scrollTo(0,0)}
 TABS.forEach((b,i)=>{b.onclick=()=>showTab(b);b.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=TABS[(i+d+TABS.length)%TABS.length];showTab(n);n.focus()}}});
 const PTS=[[0,1],[15,2.4],[30,3.6],[45,4.4],[60,5.4]];
 const HWK='spine-passbook-hw';
