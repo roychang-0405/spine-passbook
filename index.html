@@ -64,6 +64,13 @@ details[open] summary::after{transform:rotate(90deg)}
 #wrist.buzz{color:var(--bd);font-weight:600;box-shadow:0 0 0 2px var(--bd)}
 @media(prefers-reduced-motion:no-preference){#wrist.buzz{animation:bz .15s linear 4}}
 @keyframes bz{50%{transform:translateX(4px)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--sf2);border-radius:12px;padding:10px 12px}
+.sl{font-size:12px;color:var(--mu)}
+.sv{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.sd{font-size:12px;color:var(--mu);min-height:18px}
+.sd.up{color:var(--tl)}.sd.dn{color:var(--bd)}
+.tips{margin:0;padding-left:20px}.tips li{margin:6px 0}.tips b{font-weight:600}
 #toast{flex:1;padding:10px 14px;border-radius:12px;background:var(--sf2);font-size:15px}
 #toast.hot{background:var(--bd2);color:var(--bd);font-weight:600}
 </style>
@@ -124,11 +131,22 @@ details[open] summary::after{transform:rotate(90deg)}
 
 <!-- 健康提醒 -->
 <div role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
- <section class="card"><h2>是否需要就醫評估</h2><div id="risk" class="alert"></div>
-  <p class="note" style="margin:10px 0 2px">有以下情形請勾選：</p>
+ <section class="card"><h2>本週姿勢報告</h2>
+  <p class="note" id="wkRange" style="margin:-4px 0 10px"></p>
+  <div class="stats">
+   <div class="stat"><div class="sl">良好坐姿</div><div class="sv" id="wkGood">–</div><div class="sd" id="wkGoodD"></div></div>
+   <div class="stat"><div class="sl">平均頸椎負荷</div><div class="sv" id="wkLoad">–</div><div class="sd" id="wkLoadD"></div></div>
+   <div class="stat"><div class="sl">低頭時間</div><div class="sv" id="wkBad">–</div><div class="sd" id="wkBadD"></div></div>
+  </div>
+  <div id="wkSum" class="alert" style="margin-top:12px"></div>
+ </section>
+ <section class="card"><h2>給你的建議</h2><ol id="tips" class="tips"></ol></section>
+ <section class="card"><h2>身體警訊</h2>
+  <p class="note" style="margin:-4px 0 6px">有下面任何一項，就不只是姿勢問題，請勾選：</p>
   <label class="chk"><input type="checkbox" class="sym"> 頸部或背部疼痛超過 2 週</label>
   <label class="chk"><input type="checkbox" class="sym"> 手臂或手指麻木、無力</label>
-  <label class="chk"><input type="checkbox" class="sym"> 夜間痛醒或疼痛逐漸加重</label></section>
+  <label class="chk"><input type="checkbox" class="sym"> 夜間痛醒或疼痛逐漸加重</label>
+  <div id="risk" class="alert" style="margin-top:10px"></div></section>
  <section class="card"><h2>側彎篩檢</h2><div id="alert" class="alert"></div>
   <details><summary>每日肩高差圖</summary><div id="c2"></div></details></section>
  <p class="note">這是依長期姿勢紀錄做的篩檢提示，不是診斷。門檻為暫定值，需由護理師或醫師確認。</p>
@@ -318,17 +336,47 @@ $('go').onclick=()=>{if(tm){stopS();return}
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
  const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:+b.sd.toFixed(1)}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
-function assess(){const A=days(),R=A.slice(-3),c=cfg(),sym=document.querySelectorAll('.sym:checked').length,why=[];let lv=0,st=0;
- if(A.length){const sd=A[A.length-1].sd,sg=Math.sign(sd);if(Math.abs(sd)>=c.sdT)for(let i=A.length-1;i>=0;i--){if(Math.abs(A[i].sd)>=c.sdT&&Math.sign(A[i].sd)===sg)st++;else break}}
- const T=R.reduce((p,r)=>p+r.T,0),ratio=T?R.reduce((p,r)=>p+r.good,0)/T:1,avg=T?R.reduce((p,r)=>p+r.cva*r.T,0)/T:99,sdl=A.length?Math.abs(A[A.length-1].sd):0;
- if(sym){lv=3;why.push('有疼痛、麻木或無力等症狀')}
- if(st>=c.dayT&&sdl>=c.sdH){lv=3;why.push(`肩高差 ${sdl.toFixed(1)}%（≥ ${c.sdH}%）已連續 ${st} 天`)}
- if(R.length>=3&&avg<c.sev&&ratio<.2){lv=3;why.push(`近 3 天平均 CVA ${avg.toFixed(1)}°（< ${c.sev}°）且良好坐姿僅 ${(ratio*100).toFixed(0)}%`)}
- if(lv<2&&st>=c.dayT){lv=2;why.push(`肩高差已連續 ${st} 天超過 ${c.sdT}%`)}
- if(lv<1&&R.length&&ratio<.5){lv=1;why.push(`近 ${R.length} 天良好坐姿比例 ${(ratio*100).toFixed(0)}%`)}
- let M=[['良好','目前沒有超標，繼續保持並每天記錄。'],['建議改善','開啟提醒、每 50 分鐘起身伸展，一週後再看趨勢。'],['建議找學校護理師','請護理師做前彎測驗，並附上這份長期紀錄。'],['建議就醫評估','請盡快到醫院骨科或復健科檢查，並帶上這份紀錄。']][lv];
- if(!A.length&&!lv)M=['尚無資料','先偵測並存入存摺，或到「設定」產生虛擬資料。'];
- const e=$('risk');e.className='alert'+(lv>=2?' hot':'');e.innerHTML=`<b>${M[0]}</b>${why.length?'<br>依據：'+why.join('；'):''}<br>${M[1]}`}
+function assess(){const c=cfg(),A=days(),sym=document.querySelectorAll('.sym:checked').length;
+ const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
+ const win=(a,b)=>A.filter(r=>r.d>dd(a)&&r.d<=dd(b));
+ const sum=L=>{const T=L.reduce((p,r)=>p+r.T,0);if(!T)return null;
+  const g=L.reduce((p,r)=>p+r.good,0),ld=L.reduce((p,r)=>p+r.load*r.T,0)/T,cv=L.reduce((p,r)=>p+r.cva*r.T,0)/T;
+  return{T,ratio:g/T,load:ld,bad:T-g,perDay:(T-g)/L.length,cva:cv,n:L.length}};
+ const W=sum(win(7,0)),P=sum(win(14,7));
+ $('wkRange').textContent=`${dd(6).slice(5).replace('-','/')} ～ ${dd(0).slice(5).replace('-','/')}，和前一週比較`;
+ const set=(id,v,dId,diff,goodUp,fmt)=>{$(id).textContent=v;const e=$(dId);
+  if(diff==null||!isFinite(diff)||Math.abs(diff)<1e-9){e.textContent=P?'和上週差不多':'上週沒有資料';e.className='sd';return}
+  const better=goodUp?diff>0:diff<0;e.textContent=(diff>0?'▲ ':'▼ ')+fmt(Math.abs(diff))+(better?' 進步':' 退步');e.className='sd '+(better?'up':'dn')};
+ const tips=[],S=$('wkSum');
+ if(!W){['wkGood','wkLoad','wkBad'].forEach(i=>$(i).textContent='–');['wkGoodD','wkLoadD','wkBadD'].forEach(i=>{$(i).textContent='';$(i).className='sd'});
+  S.className='alert';S.textContent='這一週還沒有紀錄。先到「即時偵測」偵測一次並存入存摺，或到「設定」產生虛擬資料。';}
+ else{
+  set('wkGood',Math.round(W.ratio*100)+'%','wkGoodD',P?(W.ratio-P.ratio)*100:null,true,v=>v.toFixed(0)+'%');
+  set('wkLoad','×'+W.load.toFixed(1),'wkLoadD',P?W.load-P.load:null,false,v=>'×'+v.toFixed(1));
+  set('wkBad',Math.round(W.perDay)+' 分','wkBadD',P?W.perDay-P.perDay:null,false,v=>v.toFixed(0)+' 分');
+  $('wkBad').title='每天平均低頭（姿勢不良）的分鐘數';
+  const kg=(W.load*hw()).toFixed(1),lv=W.ratio>=.7?0:W.ratio>=.4?1:2;
+  S.className='alert'+(lv===2?' hot':'');
+  S.innerHTML=['<b>這週姿勢不錯。</b>','<b>這週姿勢普通，還有進步空間。</b>','<b>這週低頭的時間偏多。</b>'][lv]+
+   `<br>這 ${W.n} 天共記錄 ${W.T} 分鐘，平均每天低頭約 ${Math.round(W.perDay)} 分鐘，頸椎平均承受 ×${W.load.toFixed(1)} 倍頭重（約 ${kg} kg）。`+
+   (P?`良好坐姿比例${W.ratio>=P.ratio?'比上週多':'比上週少'} ${Math.abs(Math.round((W.ratio-P.ratio)*100))}%。`:'');
+  if(W.load>=lim()||W.cva<c.thr)tips.push('<b>把螢幕抬高到眼睛的高度。</b>你平均的頭部前傾讓頸椎多承受約 '+((W.load-1)*hw()).toFixed(1)+' kg，看手機時把手機拿高，用電腦時把螢幕墊高。');
+  if(W.perDay>=30)tips.push(`<b>每 30 分鐘抬頭休息一次。</b>你每天大約低頭 ${Math.round(W.perDay)} 分鐘，在「設定」把「連續超過幾秒才提醒」調短一點，提醒會更早出現。`);
+  if(W.ratio<.5)tips.push('<b>坐的時候背靠椅背、下巴微收。</b>想像頭頂被一條線往上拉，耳朵對齊肩膀。');
+  if(P&&W.ratio<P.ratio-.05)tips.push('<b>這週比上週退步了。</b>回想一下這週是不是考試、熬夜或用手機的時間變長，先從最常低頭的那個情境開始改。');
+  if(P&&W.ratio>P.ratio+.05)tips.push('<b>比上週進步，繼續保持！</b>維持現在的習慣，下週試著把良好坐姿再提高 10%。');
+ }
+ // 肩高差
+ let st=0;if(A.length){const sd=A[A.length-1].sd,sg=Math.sign(sd);if(Math.abs(sd)>=c.sdT)for(let i=A.length-1;i>=0;i--){if(Math.abs(A[i].sd)>=c.sdT&&Math.sign(A[i].sd)===sg)st++;else break}}
+ if(st>=c.dayT){const side=A[A.length-1].sd>0?'右':'左';tips.unshift(`<b>${side}肩已連續 ${st} 天比較低，請找學校護理師做前彎測驗。</b>帶上這份紀錄，也留意書包是不是都背在同一邊。`)}
+ else if(st>=2)tips.push(`<b>注意肩膀高低。</b>最近 ${st} 天肩高差偏大，書包改成雙肩背，避免總是側同一邊坐。`);
+ if(W&&!tips.length)tips.push('<b>目前沒有需要特別改善的地方。</b>繼續每天記錄，每 50 分鐘起身伸展一下。');
+ if(W)tips.push('<b>每天做 1 分鐘收下巴運動。</b>背貼牆站直，把下巴往後收、做出雙下巴，停 5 秒，重複 10 次。');
+ $('tips').innerHTML=tips.map(t=>'<li>'+t+'</li>').join('')||'<li class="note">有紀錄之後，這裡會依你的數據給建議。</li>';
+ // 身體警訊
+ const e=$('risk');
+ if(sym){e.className='alert hot';e.innerHTML='<b>建議盡快就醫。</b><br>你勾選的症狀可能和神經壓迫或其他問題有關，不只是姿勢不良。請到醫院骨科或復健科檢查，並帶上這份紀錄。'}
+ else{e.className='alert';e.textContent='目前沒有勾選警訊症狀。如果之後出現，記得回來勾選。'}}
 const _r=render;render=function(){_r();assess()};
 document.querySelectorAll('.sym').forEach(x=>x.onchange=assess);
 // ===== 帳號與雲端同步（Firebase，Google 登入）=====
