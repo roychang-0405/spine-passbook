@@ -183,6 +183,27 @@ button:active{transform:scale(.95)}
  .foot{margin-top:8px}
 }
 @media(min-width:960px) and (max-width:1100px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}}
+.guide{background:linear-gradient(135deg,#e8f1ff,#f3ecff);position:relative}
+.guide ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.guide li{display:flex;gap:10px;align-items:center;font-size:15px}
+.guide li b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:14px}
+.guide .x{position:absolute;top:10px;right:10px;background:transparent;color:#8e8e93;padding:6px 10px;font-size:18px}
+.dur{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap;align-items:center}
+.dur span{font-size:14px;color:#8e8e93;margin-right:4px}
+.dur button{flex:1;padding:9px 0;border-radius:12px;background:#f2f2f7;color:var(--ink);font-size:15px;font-weight:600}
+.dur button[aria-pressed="true"]{background:var(--ac);color:#fff}
+#prog{height:6px;border-radius:3px;background:#e5e5ea;overflow:hidden;margin:0 0 12px}
+#prog i{display:block;height:100%;width:0;background:var(--ac);transition:width 1s linear}
+#resD{border:0;border-radius:24px;padding:26px 22px 20px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center}
+#resD::backdrop{background:rgba(0,0,0,.35)}
+#resD h2{margin:0 0 4px;font-size:22px}
+#resD .rs{font-size:52px;font-weight:800;letter-spacing:-1px;margin:8px 0 0}
+#resD .rl{color:#8e8e93;font-size:14px}
+#resD .rg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+#resD .rg div{background:#f2f2f7;border-radius:14px;padding:10px 4px;font-size:13px;color:#636366}
+#resD .rg b{display:block;font-size:19px;color:var(--ink);margin-bottom:2px}
+#resD p{font-size:15px;margin:0 0 18px;line-height:1.5}
+#resD .rb{display:grid;gap:8px}
 </style>
 </head>
 <body>
@@ -203,6 +224,15 @@ button:active{transform:scale(.95)}
 <!-- 即時偵測 -->
 <div role="tabpanel" id="p-now" aria-labelledby="t-now">
  <h1 class="lt">即時偵測</h1>
+ <section class="card guide" id="guide" hidden>
+  <button class="x" id="guideX" aria-label="關閉說明">✕</button>
+  <div class="ch">怎麼使用？三步驟就完成</div>
+  <ol>
+   <li><b>1</b>選擇偵測時間，按「開始偵測」</li>
+   <li><b>2</b>時間到會自動結束，並把結果存入存摺</li>
+   <li><b>3</b>看結果分數，再到「我的存摺」「健康提醒」看紀錄與建議</li>
+  </ol>
+ </section>
  <div class="cols"><div class="col">
  <section class="card" id="out">
   <div class="hero">
@@ -247,14 +277,24 @@ button:active{transform:scale(.95)}
   <div class="mon">
    <div class="dev"><div id="lamp" role="img" aria-label="模擬檯燈"></div>檯燈</div>
    <div class="dev"><div id="wrist" role="img" aria-label="模擬手環"></div>手環</div>
-   <div id="toast" role="status" aria-live="polite">按下方按鈕開始偵測。</div>
+   <div id="toast" role="status" aria-live="polite">選好時間後按「開始偵測」，時間到會自動結束。</div>
   </div>
+  <div class="dur" role="group" aria-label="偵測時間"><span>偵測時間</span><button data-s="30">30 秒</button><button data-s="60" aria-pressed="true">1 分</button><button data-s="180">3 分</button><button data-s="0">不限</button></div>
+  <div id="prog"><i></i></div>
   <button id="go" class="wide">開始偵測</button>
-  <div class="sess"><div id="ssum" class="note">尚未開始偵測。</div><button id="sv" class="ghost">存入存摺</button></div>
+  <div class="sess"><div id="ssum" class="note">尚未開始偵測。</div><button id="sv" class="ghost" hidden>存入存摺</button></div>
  </section>
  </div>
  </div>
 </div>
+
+<dialog id="resD" aria-labelledby="resT">
+ <h2 id="resT">偵測完成</h2><div class="rl" id="resSub"></div>
+ <div class="rs" id="resScore"></div><div class="rl">本次存摺點數</div>
+ <div class="rg"><div><b id="resGood"></b>良好坐姿</div><div><b id="resLoad"></b>平均負荷</div><div><b id="resCva"></b>平均 CVA</div></div>
+ <p id="resMsg"></p>
+ <div class="rb"><button id="resBook" class="wide">查看我的存摺</button><button id="resHealth" class="ghost">看健康建議</button><button id="resAgain" class="ghost">再測一次</button></div>
+</dialog>
 
 <!-- 我的存摺 -->
 <div role="tabpanel" id="p-book" aria-labelledby="t-book" hidden>
@@ -497,11 +537,29 @@ function tick(){let c=+$('cva').value,s=+$('sd').value;
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
  live();sess.push({cva:c,sd:s});const k=loadOf(c);over=k>=lim()?over+1:0;
- alertOut(k,over>=(+$('hold').value||1));renderSess()}
-function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';$('go').classList.remove('on');alertOut(0,false);$('toast').textContent='已停止偵測。可按「存入存摺」。'}
-$('go').onclick=()=>{if(tm){stopS();return}
+ alertOut(k,over>=(+$('hold').value||1));renderSess();progUI()}
+let dur=60;const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+document.querySelectorAll('.dur button').forEach(b=>b.onclick=()=>{if(tm)return;dur=+b.dataset.s;document.querySelectorAll('.dur button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function progUI(){const n=sess.length;$('prog').firstElementChild.style.width=dur?Math.min(100,100*n/dur)+'%':'0';
+ if(tm)$('go').textContent=dur?'結束偵測・剩 '+mmss(Math.max(0,dur-n)):'結束偵測・已 '+mmss(n);
+ if(tm&&dur&&n>=dur)finish()}
+function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';$('go').classList.remove('on');alertOut(0,false);$('toast').textContent='已停止偵測。'}
+function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=mpt(),cv=sess.reduce((p,x)=>p+x.cva,0)/n,
+ g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=g*m-sess.reduce((p,x)=>p+(loadOf(x.cva)-1)*m,0),gp=100*g/n;
+ stopS();$('sv').onclick();
+ $('resSub').textContent='共 '+mmss(n)+'，已自動存入存摺';
+ $('resScore').textContent=(pts>=0?'+':'−')+Math.abs(pts).toFixed(0);$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
+ $('resGood').textContent=gp.toFixed(0)+'%';$('resLoad').textContent='×'+ld.toFixed(1);$('resCva').textContent=cv.toFixed(0)+'°';
+ $('resMsg').textContent=gp>=80?'很棒！這次大部分時間都維持良好坐姿，脊椎存款增加了。':gp>=50?'還不錯，但有一段時間頭往前傾。試著把螢幕調高、背靠椅背。':'這次頭前傾的時間偏多，頸椎負擔較大。建議到「健康提醒」看改善建議。';
+ const D=$('resD');try{D.showModal()}catch(e){D.setAttribute('open','')}}
+$('resBook').onclick=()=>{$('resD').close();showTab($('t-book'))};
+$('resHealth').onclick=()=>{$('resD').close();showTab($('t-health'))};
+$('resAgain').onclick=()=>{$('resD').close();$('go').click()};
+try{if(!localStorage.getItem('spine-guide-off'))$('guide').hidden=false}catch(e){$('guide').hidden=false}
+$('guideX').onclick=()=>{$('guide').hidden=true;try{localStorage.setItem('spine-guide-off','1')}catch(e){}};
+$('go').onclick=()=>{if(tm){finish();return}
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
- sess=[];over=0;$('go').textContent='停止偵測';$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
+ sess=[];over=0;$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
  const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:+b.sd.toFixed(1)}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
