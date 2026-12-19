@@ -209,6 +209,14 @@ button:active{transform:scale(.95)}
 #camBadge span{font-size:14px;font-weight:600;opacity:.92}
 @media(max-width:480px){#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
 input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
+.sec .sw{margin-left:auto}
+.sw{position:relative;display:inline-block;width:51px;height:31px;flex:none;vertical-align:middle}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#e9e9ea;border-radius:31px;transition:background .2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw input:checked+span{background:#34c759}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -396,8 +404,9 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  </section>
 
  </div><div class="col">
- <h2 class="sec">測試工具 <small>鏡頭請到「即時偵測」開啟</small></h2>
- <section class="card">
+ <h2 class="sec" style="display:flex;align-items:center;gap:8px">測試工具 <small>鏡頭請到「即時偵測」開啟</small><label class="sw" title="測試工具總開關"><input type="checkbox" id="testOn" checked aria-label="測試工具總開關"><span></span></label></h2>
+ <section class="card" id="testOff" hidden><p class="note" style="margin:0">測試工具已關閉：偵測只會使用鏡頭，虛擬情境、虛擬資料和手動滑桿都不會作用。要展示或測試時，再打開右上角的開關。</p></section>
+ <section class="card" id="testC">
   <div id="simLock" class="alert" hidden style="margin-bottom:12px">鏡頭偵測中：虛擬情境、虛擬資料和手動滑桿已暫時關閉，避免影響測量。關閉鏡頭後會恢復。</div>
   <div class="row">
    <div><label style="margin-top:0">資料來源</label><select id="src"><option value="sim">虛擬測資</option><option value="man">手動滑桿</option><option value="cam">鏡頭</option></select></div>
@@ -553,6 +562,13 @@ $('hw').onchange=()=>{try{localStorage.setItem(HWK,$('hw').value)}catch(e){}live
 try{const n=localStorage.getItem('spine-std-cva');if(n)$('neu').value=n}catch(e){}
 $('stdCva').value=$('neu').value;
 $('stdCva').onchange=()=>{const n=Math.max(40,Math.min(65,+$('stdCva').value||53));$('stdCva').value=n;$('neu').value=n;try{localStorage.setItem('spine-std-cva',n)}catch(e){}render();live();window.spineCam&&window.spineCam.reset()};
+// 測試工具總開關：關閉時只用鏡頭偵測，虛擬資料與手動滑桿全部停用
+function applyTest(){const on=$('testOn').checked,cam=!!(window.spineCam&&window.spineCam.on());
+ $('testC').hidden=!on;$('testOff').hidden=on;try{localStorage.setItem('spine-test-on',on?'1':'0')}catch(e){}
+ if(!on)$('src').value='cam';else if(!cam&&$('src').value==='cam')$('src').value='sim';
+ $('cva').disabled=!on||cam}
+try{if(localStorage.getItem('spine-test-on')==='0')$('testOn').checked=false}catch(e){}
+$('testOn').onchange=applyTest;
 $('neu').addEventListener('change',()=>{$('stdCva').value=$('neu').value;try{localStorage.setItem('spine-std-cva',$('neu').value)}catch(e){}});
 let sess=[],tm=null,over=0,ac=null;
 const lim=()=>+$('lim').value||2.4,mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('bsz').value)||10);
@@ -573,7 +589,7 @@ function alertOut(load,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.
  if($('mS').checked)beep(u);
  if($('mV').checked){void W.offsetWidth;W.className='buzz';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
 function tick(){let c=+$('cva').value,s=+$('sd').value;
- if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){$('toast').textContent=(window.spineCam&&window.spineCam.msg)||'請先開啟鏡頭。';progUI();return}c=r.cva;s=r.sd;$('cva').value=c;$('sd').value=s}
+ if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){$('toast').textContent=window.spineCam&&window.spineCam.on()?window.spineCam.msg:'請先在「鏡頭偵測」按「開啟鏡頭」並校正（暫停計時）。';progUI();return}c=r.cva;s=r.sd;$('cva').value=c;$('sd').value=s}
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
  live();sess.push({cva:c,sd:s});const k=loadOf(c);over=k>=lim()?over+1:0;
@@ -692,6 +708,7 @@ const TIP={front:'正面模式：鏡頭放在螢幕上方正對你。校正前�
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):NaN};
 const api=window.spineCam={msg:'請先在「鏡頭偵測」開啟鏡頭並校正。',
 reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等待校正';msg('標準角度改了，請重新按「校正」，坐直 5 秒。')}},
+ on(){return run},
  read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:Math.max(-15,Math.min(15,out.sd))}}};
 const msg=t=>{$('camMsg').textContent=t;api.msg=t};
 function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[]}}
@@ -769,7 +786,7 @@ async function listDev(){try{const D=(await navigator.mediaDevices.enumerateDevi
  S.innerHTML='';D.forEach((d,i)=>{const op=document.createElement('option');op.value=d.deviceId;op.textContent=d.label||('鏡頭 '+(i+1));S.appendChild(op)});
  if(cur)S.value=cur;$('camDevW').hidden=D.length<2}catch(e){}}
 $('camDev').onchange=async()=>{const id=$('camDev').value;try{localStorage.setItem('spine-cam-dev-'+mode,id)}catch(e){}if(!run)return;try{await useDev(id);cal=null;out=null;buf=[];calBuf=null;$('camSt').textContent='等待校正';msg('已換鏡頭（'+(mode==='side'?'側面':'正面')+'模式會記住這台），請重新按「校正」。')}catch(e){msg('無法切換鏡頭：'+(e.message||e.name))}};
-setMode(mode);
+setMode(mode);applyTest();
 function frame(){
  const W=v.videoWidth,H=v.videoHeight,t=performance.now();if(mode==='side')return frameSide(W,H,t);
  const fr=face.detectForVideo(v,t),pr=pose.detectForVideo(v,t);if(pr.worldLandmarks&&pr.worldLandmarks[0])lastYaw=yawOf(pr.worldLandmarks[0]);const F=fr.faceLandmarks[0],P=pr.landmarks[0],M=fr.facialTransformationMatrixes&&fr.facialTransformationMatrixes[0];
@@ -799,8 +816,8 @@ function frame(){
  out=out?{cva:out.cva*.5+cv*.5,sd:out.sd*.5+cur.sd*.5}:{cva:cv,sd:cur.sd};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t)}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
-function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on}
-function stop(){run=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
+function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on;if(!on)applyTest()}
+function stop(){run=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam'&&$('testOn').checked)$('src').value='sim'}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;
