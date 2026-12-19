@@ -344,12 +344,6 @@ button:active{transform:scale(.95)}
  <h2 class="sec">側彎篩檢</h2>
  <section class="card"><div id="alert" class="alert"></div>
   <details><summary>每日肩高差圖</summary><div id="c2"></div></details></section>
- <h2 class="sec">身體警訊 <small>有任何一項請勾選</small></h2>
- <section class="card">
-  <label class="chk"><input type="checkbox" class="sym"> 頸部或背部疼痛超過 2 週</label>
-  <label class="chk"><input type="checkbox" class="sym"> 手臂或手指麻木、無力</label>
-  <label class="chk"><input type="checkbox" class="sym"> 夜間痛醒或疼痛逐漸加重</label>
-  <div id="risk" class="alert" style="margin-top:10px"></div></section>
  </div></div>
  <p class="foot">這是依長期姿勢紀錄做的篩檢提示，不是診斷。門檻為暫定值，需由護理師或醫師確認。</p>
 </div>
@@ -595,7 +589,7 @@ $('go').onclick=()=>{if(tm){finish();return}
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
  const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:+b.sd.toFixed(1)}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
-function assess(){const c=cfg(),A=days(),sym=document.querySelectorAll('.sym:checked').length;
+function assess(){const c=cfg(),A=days();
  const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
  const win=(a,b)=>A.filter(r=>r.d>dd(a)&&r.d<=dd(b));
  const sum=L=>{const T=L.reduce((p,r)=>p+r.T,0);if(!T)return null;
@@ -632,12 +626,8 @@ function assess(){const c=cfg(),A=days(),sym=document.querySelectorAll('.sym:che
  if(W&&!tips.length)tips.push('<b>目前沒有需要特別改善的地方。</b>繼續每天記錄，每 50 分鐘起身伸展一下。');
  if(W)tips.push('<b>每天做 1 分鐘收下巴運動。</b>背貼牆站直，把下巴往後收、做出雙下巴，停 5 秒，重複 10 次。');
  $('tips').innerHTML=tips.map(t=>'<li>'+t+'</li>').join('')||'<li class="note">有紀錄之後，這裡會依你的數據給建議。</li>';
- // 身體警訊
- const e=$('risk');
- if(sym){e.className='alert hot';e.innerHTML='<b>建議盡快就醫。</b><br>你勾選的症狀可能和神經壓迫或其他問題有關，不只是姿勢不良。請到醫院骨科或復健科檢查，並帶上這份紀錄。'}
- else{e.className='alert';e.textContent='目前沒有勾選警訊症狀。如果之後出現，記得回來勾選。'}}
+ }
 const _r=render;render=function(){_r();assess()};
-document.querySelectorAll('.sym').forEach(x=>x.onchange=assess);
 // ===== 帳號與雲端同步（Firebase，Google 登入）=====
 let cloud=null,unsub=null;
 const clean=s=>({d:String(s.d),m:+s.m,cva:+s.cva,sd:+s.sd});
