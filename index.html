@@ -204,6 +204,10 @@ button:active{transform:scale(.95)}
 #resD .rg b{display:block;font-size:19px;color:var(--ink);margin-bottom:2px}
 #resD p{font-size:15px;margin:0 0 18px;line-height:1.5}
 #resD .rb{display:grid;gap:8px}
+#camBadge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;padding:8px 14px;line-height:1.15;pointer-events:none}
+#camBadge b{display:block;font-size:32px;font-weight:800;letter-spacing:-.5px}
+#camBadge span{font-size:14px;font-weight:600;opacity:.92}
+@media(max-width:480px){#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
 </style>
 </head>
 <body>
@@ -277,7 +281,7 @@ button:active{transform:scale(.95)}
   <div class="ch">鏡頭偵測<em id="camSt">未開啟</em></div>
   <div class="dur" id="camMode" role="group" aria-label="鏡頭位置" style="margin-top:0"><span>鏡頭位置</span><button data-m="front" aria-pressed="true">正面（內建鏡頭）</button><button data-m="side" aria-pressed="false">側面／斜角</button></div>
   <div id="camDevW" hidden style="margin-bottom:10px"><select id="camDev" aria-label="選擇鏡頭"></select></div>
-  <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas></div>
+  <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="camBadge"></div></div>
   <div id="camMsg" class="note" style="margin:8px 0"></div>
   <div id="camH" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
   <div class="row"><button id="camOn">開啟鏡頭</button><button id="camCal" class="ghost" disabled>校正（坐直 5 秒）</button></div>
@@ -698,6 +702,10 @@ async function load(){
 // 把「肩膀中點→耳朵中點」投影到身體的側面（矢狀面），算出與水平的夾角，等同從正側面看的 CVA 近似值。
 // 校正時把坐直的角度對齊到「站直時 CVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
 // 鏡頭結果即時帶到上方的「幾倍頭重」儀表、側面示意圖與 CVA 滑桿（不用按開始偵測也會動）
+const COL=c=>{const t=+$('thr').value||48;return c>=t?'#30d158':c>=t-8?'#ff9f0a':'#ff453a'};
+let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
+ if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
+ const k=loadOf(r.cva),st=status(r.cva)[0];B.innerHTML='<b>CVA '+r.cva.toFixed(0)+'°</b><span>負荷 ×'+k.toFixed(1)+' 頭重・'+st+'</span>';B.firstChild.style.color=COL(r.cva)}
 let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(mode==='front')$('sd').value=r.sd;live()}
 // 鏡頭高度提示：鏡頭水平擺放時，和鏡頭同高的東西會出現在畫面正中間。
 // 脖子（耳朵和肩膀的中點）落在畫面中間 35%～65% 的帶狀區，代表鏡頭大約在脖子高度，低頭時的變化最明顯。
@@ -712,7 +720,12 @@ function frameSide(W,H,t){
  const pr=pose.detectForVideo(v,t),P=pr.landmarks[0],Q=pr.worldLandmarks&&pr.worldLandmarks[0];g.clearRect(0,0,W,H);
  if(!P||!Q)return bad('找不到人，請讓頭和肩膀都進入畫面。');
  const vi=p=>p.visibility==null?1:p.visibility,near=vi(P[7])+vi(P[11])>=vi(P[8])+vi(P[12])?[7,11]:[8,12],e=P[near[0]],sh=P[near[1]];
- g.lineWidth=3;g.strokeStyle=g.fillStyle='#34c759';g.beginPath();g.moveTo(sh.x*W,sh.y*H);g.lineTo(e.x*W,e.y*H);g.stroke();[e,sh].forEach(p=>{g.beginPath();g.arc(p.x*W,p.y*H,6,0,7);g.fill()});
+ {const sx=sh.x*W,sy=sh.y*H,ex=e.x*W,ey=e.y*H,dir=ex>=sx?1:-1,len=Math.hypot(ex-sx,ey-sy),col=out?COL(out.cva):'#34c759',lw=Math.max(4,W/200);
+  g.lineWidth=lw;g.setLineDash([12,9]);g.strokeStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+dir*len*1.1,sy);g.stroke();g.setLineDash([]);
+  g.strokeStyle=g.fillStyle=col;g.lineWidth=lw*1.4;g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();
+  const a1=Math.atan2(ey-sy,ex-sx),a0=dir>0?0:-Math.PI;g.lineWidth=lw;g.globalAlpha=.35;g.beginPath();g.moveTo(sx,sy);g.arc(sx,sy,len*.45,Math.min(a0,a1),Math.max(a0,a1));g.closePath();g.fill();g.globalAlpha=1;
+  g.beginPath();g.arc(sx,sy,len*.45,Math.min(a0,a1),Math.max(a0,a1));g.stroke();
+  [[ex,ey],[sx,sy]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,lw*2.2,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=lw*.6;g.stroke();g.strokeStyle=col})}
  if(Math.min(vi(e),vi(sh))<.5)return bad('看不清楚耳朵或肩膀，請把頭髮放到耳後、確認光線充足。');
  heightHint((e.y+sh.y)/2,W,H);
  const yaw=yawOf(Q);lastYaw=yaw;
@@ -770,7 +783,7 @@ function frame(){
  const cv=Math.atan2(L_CM*Math.sin(th),L_CM*Math.cos(th)+dd)/RAD;
  out=out?{cva:out.cva*.5+cv*.5,sd:out.sd*.5+cur.sd*.5}:{cva:cv,sd:cur.sd};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
-function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
+function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t)}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function stop(){run=false;$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
