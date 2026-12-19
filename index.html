@@ -279,6 +279,7 @@ button:active{transform:scale(.95)}
   <div id="camDevW" hidden style="margin-bottom:10px"><select id="camDev" aria-label="選擇鏡頭"></select></div>
   <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas></div>
   <div id="camMsg" class="note" style="margin:8px 0"></div>
+  <div id="camH" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
   <div class="row"><button id="camOn">開啟鏡頭</button><button id="camCal" class="ghost" disabled>校正（坐直 5 秒）</button></div>
   <p class="note" style="margin:8px 0 0">影像只在這台電腦的瀏覽器裡處理，不會上傳。數值是用校正時的坐姿推算的估計值。</p>
  </section>
@@ -357,7 +358,14 @@ button:active{transform:scale(.95)}
  <section class="card">
   <label style="margin-top:0">頭部重量（kg）<b id="hwV"></b></label>
   <input id="hw" type="number" min="2" max="10" step="0.1" value="5" style="margin-top:6px">
-  <p class="note" style="margin:6px 0 0">不知道頭重時，可用體重 × 8% 估算（例如 60 kg × 8% ≈ 4.8 kg）。</p>
+  <p class="note" style="margin:6px 0 0">不知道頭重？填下面的身高、體重和性別，按「估算頭重」。</p>
+  <div class="row" style="margin-top:10px">
+   <div><label style="margin-top:0">身高（cm）</label><input id="bh" type="number" min="100" max="220" step="0.1" placeholder="例如 170"></div>
+   <div><label style="margin-top:0">體重（kg）</label><input id="bw" type="number" min="20" max="200" step="0.1" placeholder="例如 60"></div>
+   <div><label style="margin-top:0">性別</label><select id="bsex"><option value="m">男</option><option value="f">女</option></select></div>
+  </div>
+  <button id="hwEst" class="ghost" style="width:100%;margin-top:10px">用身高體重估算頭重</button>
+  <p class="note" id="hwEstNote" style="margin:6px 0 0">公式：Zatsiorsky、Aruin、Seluyanov（1981）的身體部位質量迴歸式。男：頭重 = 1.296 + 0.0171 × 體重 + 0.0143 × 身高；女：頭重 = 2.388 − 0.001 × 體重 + 0.015 × 身高（體重 kg、身高 cm）。</p>
  </section>
 
  <h2 class="sec">提醒方式</h2>
@@ -522,6 +530,16 @@ $('imp').onclick=()=>{try{const a=JSON.parse($('json').value);
  if(!Array.isArray(a)||a.some(s=>!s.d||!(s.m>0)||isNaN(s.cva)||isNaN(s.sd)))throw 0;addSegs(a.map(clean));$('json').value=''}
  catch(e){$('json').value='格式不符，請用 [{"d":"2026-12-15","m":30,"cva":45,"sd":2.1}] 的格式。'}};
 ['cva','sd','hw'].forEach(i=>$(i).oninput=live);
+const PFK='spine-passbook-body';
+function bodyOf(){return{bh:+$('bh').value||0,bw:+$('bw').value||0,bsex:$('bsex').value}}
+function setBody(b){if(!b)return;if(b.bh>0)$('bh').value=b.bh;if(b.bw>0)$('bw').value=b.bw;if(b.bsex)$('bsex').value=b.bsex}
+try{setBody(JSON.parse(localStorage.getItem(PFK)||'null'))}catch(e){}
+function headEst(b){return b.bsex==='f'?2.388-0.001*b.bw+0.015*b.bh:1.296+0.0171*b.bw+0.0143*b.bh}
+function saveBody(){const b=bodyOf();try{localStorage.setItem(PFK,JSON.stringify(b))}catch(e){}if(cloud)cloud.setProf(b).catch(cloudErr)}
+['bh','bw','bsex'].forEach(i=>$(i).addEventListener('change',saveBody));
+$('hwEst').onclick=()=>{const b=bodyOf();if(!(b.bh>=100&&b.bh<=220&&b.bw>=20&&b.bw<=200)){$('hwEstNote').textContent='請先填入合理的身高（100～220 cm）和體重（20～200 kg）。';return}
+ const h=Math.round(headEst(b)*10)/10;$('hw').value=h;$('hw').onchange();saveBody();
+ $('hwEstNote').textContent='估算頭重約 '+h.toFixed(1)+' kg（'+(b.bsex==='f'?'女':'男')+'，'+b.bh+' cm、'+b.bw+' kg）。公式：Zatsiorsky、Aruin、Seluyanov（1981）身體部位質量迴歸式。'};
 $('hw').onchange=()=>{try{localStorage.setItem(HWK,$('hw').value)}catch(e){}live();if(cloud&&+$('hw').value>0)cloud.setHw(+$('hw').value).catch(cloudErr)};
 ['thr','neu','sdT','dayT','sdH','sev'].forEach(i=>$(i).onchange=render);
 let sess=[],tm=null,over=0,ac=null;
@@ -633,11 +651,11 @@ async function clearSegs(){
 window.spineCloud={
  acct,loginUI,
  signedOut(){const was=!!unsub;if(unsub){unsub();unsub=null}cloud=null;loginUI(false);
-  if(was){try{localStorage.removeItem(HWK)}catch(e){}$('hw').value=5;live();if(!tm){sess=[];renderSess()}}
+  if(was){try{localStorage.removeItem(HWK);localStorage.removeItem(PFK)}catch(e){}$('hw').value=5;$('bh').value='';$('bw').value='';$('bsex').value='m';live();if(!tm){sess=[];renderSess()}}
   try{const r=localStorage.getItem(KEY);segs=r?JSON.parse(r)||[]:[]}catch(e){segs=[]}render();
   acct('目前沒有登入，紀錄只存在這台裝置。','目前沒有登入，紀錄只存在這台裝置。用 Google 帳號登入後，就能在手機、平板、電腦之間同步。')},
  async signedIn(C,name){loginUI(true);acct('正在讀取雲端紀錄…','正在讀取雲端紀錄…');
-  try{const hv=await C.getHw();if(hv>0){$('hw').value=hv;live()}}catch(e){}
+  try{const P=await C.getProf();if(P.hw>0){$('hw').value=P.hw;live()}if(P.bh>0){setBody(P);try{localStorage.setItem(PFK,JSON.stringify(bodyOf()))}catch(e){}}else if(bodyOf().bh>0)C.setProf(bodyOf()).catch(()=>{})}catch(e){}
   let first=true;const tmo=setTimeout(()=>acct('雲端資料還連不上，先顯示這台裝置的紀錄。','雲端資料暫時連不上，畫面上可能不是最新的紀錄。',true),10000);
   unsub=C.listen(async(list,fromCache)=>{
    if(fromCache)return;clearTimeout(tmo);
@@ -681,6 +699,13 @@ async function load(){
 // 校正時把坐直的角度對齊到「站直時 CVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
 // 鏡頭結果即時帶到上方的「幾倍頭重」儀表、側面示意圖與 CVA 滑桿（不用按開始偵測也會動）
 let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(mode==='front')$('sd').value=r.sd;live()}
+// 鏡頭高度提示：鏡頭水平擺放時，和鏡頭同高的東西會出現在畫面正中間。
+// 脖子（耳朵和肩膀的中點）落在畫面中間 35%～65% 的帶狀區，代表鏡頭大約在脖子高度，低頭時的變化最明顯。
+let hState='';function heightHint(ny,W,H){
+ g.save();g.setLineDash([10,8]);g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();g.restore();
+ const st=ny<.35?'low':ny>.65?'high':'ok';if(st===hState)return;hState=st;const el=$('camH');el.hidden=false;
+ el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
+ el.textContent=st==='ok'?'鏡頭高度 ✓ 剛好：脖子在畫面中間的虛線附近。':st==='low'?'鏡頭太低了：脖子在畫面偏上方。請把鏡頭調高到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。鏡頭太低時，低頭的變化會被低估。':'鏡頭太高了：脖子在畫面偏下方。請把鏡頭調低到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。'}
 const yawOf=Q=>Math.atan2(Math.abs(Q[11].z-Q[12].z),Math.abs(Q[11].x-Q[12].x))/RAD; // 0°＝正對鏡頭，90°＝正側面
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2});
 function frameSide(W,H,t){
@@ -689,6 +714,7 @@ function frameSide(W,H,t){
  const vi=p=>p.visibility==null?1:p.visibility,near=vi(P[7])+vi(P[11])>=vi(P[8])+vi(P[12])?[7,11]:[8,12],e=P[near[0]],sh=P[near[1]];
  g.lineWidth=3;g.strokeStyle=g.fillStyle='#34c759';g.beginPath();g.moveTo(sh.x*W,sh.y*H);g.lineTo(e.x*W,e.y*H);g.stroke();[e,sh].forEach(p=>{g.beginPath();g.arc(p.x*W,p.y*H,6,0,7);g.fill()});
  if(Math.min(vi(e),vi(sh))<.5)return bad('看不清楚耳朵或肩膀，請把頭髮放到耳後、確認光線充足。');
+ heightHint((e.y+sh.y)/2,W,H);
  const yaw=yawOf(Q);lastYaw=yaw;
  if(yaw<25)return bad('你幾乎正對鏡頭（約 '+yaw.toFixed(0)+'°），請改用「正面」模式，或按「校正」讓系統自動切換。');
  const S=mid(Q[11],Q[12]),E=mid(Q[7],Q[8]);let fx=-(Q[11].z-Q[12].z),fz=Q[11].x-Q[12].x;const n=Math.hypot(fx,fz)||1;fx/=n;fz/=n;
@@ -700,13 +726,13 @@ function frameSide(W,H,t){
  if(calBuf){calBuf.a.push({a:raw,y:yaw});const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
   if(el>=5000){const A=calBuf.a;calBuf=null;const m0=med(A.map(x=>x.a));
    if(A.length<30||med(A.map(x=>Math.abs(x.a-m0)))>3)msg('校正時晃動太多，請再按一次校正。');
-   else{cal={side:true,off:(+$('neu').value||53)-m0,yaw0:med(A.map(x=>x.y))};out=null;msg('校正完成（鏡頭角度約 '+cal.yaw0.toFixed(0)+'°），偵測中。')}}
+   else{cal={side:true,off:(+$('neu').value||53)-m0,yaw0:med(A.map(x=>x.y))};out=null;msg('校正完成（鏡頭角度約 '+cal.yaw0.toFixed(0)+'°），偵測中。'+(hState&&hState!=='ok'?'提醒：鏡頭高度不理想，數據可能偏小，建議調整後重新校正。':''))}}
   return}
  if(!cal||!cal.side)return msg('請先按「校正」。');
  if(Math.abs(cy-cal.yaw0)>15)return bad('你和鏡頭的角度跟校正時差很多（現在約 '+cy.toFixed(0)+'°，校正時約 '+cal.yaw0.toFixed(0)+'°），請轉回來或重新校正。');
  const cv=cur+cal.off;out=out?{cva:out.cva*.5+cv*.5,sd:0}:{cva:cv,sd:0};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・鏡頭角度約 '+cy.toFixed(0)+'°';msg('偵測中。')}
-function setMode(m){mode=m;try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
+function setMode(m){mode=m;$('camH').hidden=true;hState='';try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
  document.querySelectorAll('#camMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  cal=null;out=null;buf=[];calBuf=null;
  if(run){$('camSt').textContent='等待校正';load().then(()=>msg('已切換成'+(m==='side'?'側面':'正面')+'模式，請重新按「校正」。')).catch(e=>msg('載入模型失敗：'+(e.message||e)))}else msg(TIP[m])}
@@ -745,7 +771,7 @@ function frame(){
  out=out?{cva:out.cva*.5+cv*.5,sd:out.sd*.5+cur.sd*.5}:{cva:cv,sd:cur.sd};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
-function stop(){run=false;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
+function stop(){run=false;$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;
@@ -798,7 +824,8 @@ if(!firebaseConfig.apiKey){
     add:v=>addDoc(col,v),
     del:id=>deleteDoc(doc(col,id)),
     setHw:hw=>setDoc(me,{hw},{merge:true}),
-    getHw:async()=>{const p=await getDoc(me);return p.exists()?+p.data().hw:0},
+    getProf:async()=>{const p=await getDoc(me);return p.exists()?p.data():{}},
+    setProf:b=>setDoc(me,b,{merge:true}),
     listen:(cb,err)=>onSnapshot(col,{includeMetadataChanges:true},q=>cb(q.docs.map(d=>Object.assign({_id:d.id},d.data())),q.metadata.fromCache),err)
    },u.displayName||'');
   });
