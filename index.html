@@ -622,7 +622,8 @@ async function clearSegs(){
 // 由下方 Firebase 模組呼叫
 window.spineCloud={
  acct,loginUI,
- signedOut(){if(unsub){unsub();unsub=null}cloud=null;loginUI(false);
+ signedOut(){const was=!!unsub;if(unsub){unsub();unsub=null}cloud=null;loginUI(false);
+  if(was){try{localStorage.removeItem(HWK)}catch(e){}$('hw').value=5;live();if(!tm){sess=[];renderSess()}}
   try{const r=localStorage.getItem(KEY);segs=r?JSON.parse(r)||[]:[]}catch(e){segs=[]}render();
   acct('目前沒有登入，紀錄只存在這台裝置。','目前沒有登入，紀錄只存在這台裝置。用 Google 帳號登入後，就能在手機、平板、電腦之間同步。')},
  async signedIn(C,name){loginUI(true);acct('正在讀取雲端紀錄…','正在讀取雲端紀錄…');
