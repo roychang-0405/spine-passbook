@@ -208,6 +208,7 @@ button:active{transform:scale(.95)}
 #camBadge b{display:block;font-size:32px;font-weight:800;letter-spacing:-.5px}
 #camBadge span{font-size:14px;font-weight:600;opacity:.92}
 @media(max-width:480px){#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
+input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -397,6 +398,7 @@ button:active{transform:scale(.95)}
  </div><div class="col">
  <h2 class="sec">測試工具 <small>鏡頭請到「即時偵測」開啟</small></h2>
  <section class="card">
+  <div id="simLock" class="alert" hidden style="margin-bottom:12px">鏡頭偵測中：虛擬情境、虛擬資料和手動滑桿已暫時關閉，避免影響測量。關閉鏡頭後會恢復。</div>
   <div class="row">
    <div><label style="margin-top:0">資料來源</label><select id="src"><option value="sim">虛擬測資</option><option value="man">手動滑桿</option><option value="cam">鏡頭</option></select></div>
    <div><label style="margin-top:0">虛擬情境</label><select id="scn"><option value="drift">逐漸低頭</option><option value="wave">時好時壞</option><option value="good">穩定良好</option></select></div>
@@ -797,7 +799,8 @@ function frame(){
  out=out?{cva:out.cva*.5+cv*.5,sd:out.sd*.5+cur.sd*.5}:{cva:cv,sd:cur.sd};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t)}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
-function stop(){run=false;$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
+function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on}
+function stop(){run=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;
@@ -810,7 +813,7 @@ $('camOn').onclick=async()=>{
   await listDev();
   await load();
   o.width=v.videoWidth;o.height=v.videoHeight;buf=[];run=true;requestAnimationFrame(loop);
-  $('camOn').textContent='關閉鏡頭';$('camCal').disabled=false;$('src').value='cam';$('camSt').textContent=cal?'偵測中':'等待校正';
+  $('camOn').textContent='關閉鏡頭';$('camCal').disabled=false;$('src').value='cam';lockSim(true);$('camSt').textContent=cal?'偵測中':'等待校正';
   msg(cal?'偵測中。若移動過螢幕或鏡頭，請重新校正。':'請先按「校正」，坐直 5 秒。');
  }catch(e){stop();msg('無法開啟鏡頭或載入模型：'+(e.message||e.name))}
  $('camOn').disabled=false};
