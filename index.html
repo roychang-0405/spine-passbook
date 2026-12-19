@@ -344,13 +344,6 @@ button:active{transform:scale(.95)}
 <div role="tabpanel" id="p-set" aria-labelledby="t-set" hidden>
  <h1 class="lt">設定</h1>
  <div class="cols"><div class="col">
- <h2 class="sec">帳號與同步</h2>
- <section class="card">
-  <div id="acctBox" class="alert" style="background:var(--sf2)">目前沒有登入，紀錄只存在這台裝置。</div>
-  <div class="row" style="margin-top:12px"><button id="login">用 Google 帳號登入</button><button id="logout" class="danger" hidden>登出</button></div>
-  <p class="note" style="margin:10px 0 0">每個人的紀錄分開存放，只有本人看得到。換手機、平板或電腦，用同一個 Google 帳號登入，就會看到同一份存摺。</p>
- </section>
-
  <h2 class="sec">個人資料</h2>
  <section class="card">
   <label style="margin-top:0">頭部重量（kg）<b id="hwV"></b></label>
@@ -370,6 +363,13 @@ button:active{transform:scale(.95)}
    <label class="chk"><input type="checkbox" id="mV" checked> 手環震動</label>
    <label class="chk"><input type="checkbox" id="mT" checked> 文字</label>
   </div>
+ </section>
+
+ <h2 class="sec">資料同步</h2>
+ <section class="card">
+  <div id="acctBox" class="alert" style="background:var(--sf2)">目前沒有登入，紀錄只存在這台裝置。</div>
+  <div class="row" style="margin-top:12px"><button id="login">用 Google 帳號登入</button><button id="logout" class="danger" hidden>登出</button></div>
+  <p class="note" style="margin:10px 0 0">每個人的紀錄分開存放，只有本人看得到。換手機、平板或電腦，用同一個 Google 帳號登入，就會看到同一份存摺。</p>
  </section>
 
  </div><div class="col">
