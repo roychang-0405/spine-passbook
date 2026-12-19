@@ -157,7 +157,7 @@ button:active{transform:scale(.95)}
  .stat:hover{transform:translateY(-2px)}
 }
 .day{margin:0 -8px;padding-left:8px;padding-right:8px}
-@media(max-width:959px){#p-now .cols{display:flex;flex-direction:column}#p-now .col{display:contents}#out{order:1}#monC{order:2}#todayC{order:3}#sessC{order:4}}
+@media(max-width:959px){#p-now .cols{display:flex;flex-direction:column}#p-now .col{display:contents}#out{order:1}#camC{order:2}#monC{order:3}#todayC{order:4}#sessC{order:5}}
 /* 電腦版 */
 @media(min-width:960px){
  body{padding-left:240px}
@@ -204,6 +204,10 @@ button:active{transform:scale(.95)}
 #resD .rg b{display:block;font-size:19px;color:var(--ink);margin-bottom:2px}
 #resD p{font-size:15px;margin:0 0 18px;line-height:1.5}
 #resD .rb{display:grid;gap:8px}
+.camv{position:relative;border-radius:16px;overflow:hidden;background:#000;margin:4px 0 12px;aspect-ratio:4/3}
+.camv video,.camv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camBadge{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:4px 10px;font-size:14px;font-weight:700}
+#camC .row{display:flex;gap:8px}#camC .row button{flex:1}
 </style>
 </head>
 <body>
@@ -265,6 +269,12 @@ button:active{transform:scale(.95)}
  </div>
 
  <div class="col">
+ <section class="card" id="camC">
+  <div class="ch">鏡頭偵測<em id="camSt">尚未開啟</em></div>
+  <div class="camv" id="camBox" hidden><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div id="camBadge"></div></div>
+  <p class="note" id="camTip" style="margin:0 0 12px">把鏡頭放在你的<b>側邊</b>，讓耳朵和肩膀都入鏡，系統會用 MediaPipe 即時算出顱椎角 CVA。影像只在你的裝置上分析，不會上傳。</p>
+  <div class="row"><button id="camOn">開啟鏡頭</button><button id="camCal" class="ghost" hidden>坐正校正</button></div>
+ </section>
  <section class="card" id="todayC">
   <div class="ch">今天<em id="tdDate"></em></div>
   <div class="stats">
@@ -373,10 +383,10 @@ button:active{transform:scale(.95)}
  </section>
 
  </div><div class="col">
- <h2 class="sec">測試工具 <small>鏡頭資料尚未接上</small></h2>
+ <h2 class="sec">測試工具 <small>沒有鏡頭時使用</small></h2>
  <section class="card">
   <div class="row">
-   <div><label style="margin-top:0">資料來源</label><select id="src"><option value="sim">虛擬測資</option><option value="man">手動滑桿</option></select></div>
+   <div><label style="margin-top:0">資料來源</label><select id="src"><option value="cam">鏡頭（MediaPipe）</option><option value="sim" selected>虛擬測資</option><option value="man">手動滑桿</option></select></div>
    <div><label style="margin-top:0">虛擬情境</label><select id="scn"><option value="drift">逐漸低頭</option><option value="wave">時好時壞</option><option value="good">穩定良好</option></select></div>
   </div>
   <label>肩高差（正值＝右肩較低）<b id="sdV"></b></label>
@@ -422,7 +432,7 @@ button:active{transform:scale(.95)}
 
  </div></div>
  <h2 class="sec">關於計算方式</h2>
- <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防與篩檢的原型，不是診斷。負荷以「使用者頭部重量的幾倍」表示，因為頸椎承受的力量會隨每個人的頭重不同而改變。倍數依 Hansraj（2014）的模型換算（0° 為 1 倍，15° ×2.4、30° ×3.6、45° ×4.4、60° ×5.4），用來溝通，不是實測值；公斤數＝倍數 × 頭重。前傾角＝站直 CVA 參考值 − 目前 CVA，再對照上述角度內插，這個換算需要用人工量測校正。</section>
+ <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防與篩檢的原型，不是診斷。負荷以「使用者頭部重量的幾倍」表示，因為頸椎承受的力量會隨每個人的頭重不同而改變。倍數依 Hansraj（2014）的模型換算（0° 為 1 倍，15° ×2.4、30° ×3.6、45° ×4.4、60° ×5.4），用來溝通，不是實測值；公斤數＝倍數 × 頭重。前傾角＝站直 CVA 參考值 − 目前 CVA，再對照上述角度內插，這個換算需要用人工量測校正。<br><br>鏡頭偵測使用 Google MediaPipe Pose Landmarker，在瀏覽器內找出側面的耳朵與肩膀位置。以「耳朵→肩膀連線」與水平線的夾角估算 CVA（以肩膀代替 C7 頸椎，屬近似值）。按「坐正校正」時，會把你坐正時的角度對齊到「站直時 CVA 參考」，以減少鏡頭角度和個人差異造成的誤差。</section>
 </div>
 </main>
 <script>
@@ -534,6 +544,7 @@ function alertOut(load,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.
  if($('mS').checked)beep(u);
  if($('mV').checked){void W.offsetWidth;W.className='buzz';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
 function tick(){let c=+$('cva').value,s=+$('sd').value;
+ if($('src').value==='cam'){if(!cam.on||cam.cva==null){$('toast').className='';$('toast').textContent=cam.on?'鏡頭看不到耳朵和肩膀，請調整位置（暫停計時）。':'請先在上方開啟鏡頭（暫停計時）。';progUI();return}c=+$('cva').value}
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
  live();sess.push({cva:c,sd:s});const k=loadOf(c);over=k>=lim()?over+1:0;
@@ -619,6 +630,60 @@ async function clearSegs(){
  if(!cloud){segs=[];save();render();return}
  const ids=segs.map(s=>s._id).filter(Boolean);
  try{for(let i=0;i<ids.length;i+=6)await Promise.all(ids.slice(i,i+6).map(id=>cloud.del(id)))}catch(e){cloudErr(e)}}
+// ====== 鏡頭偵測（MediaPipe Pose Landmarker）======
+const MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0',
+ MPM='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
+const cam={on:false,cva:null,raw:null,last:0,stream:null,prev:'sim',cal:null,off:0};let poseL=null;
+try{cam.off=+localStorage.getItem('spine-cam-off')||0}catch(e){}
+function camMsg(t,hot){$('camSt').textContent=t;$('camSt').style.color=hot?'var(--bd)':''}
+async function camStart(){if(cam.on)return;$('camOn').disabled=true;camMsg('載入中…');
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoMedia'};
+  if(!poseL){const {FilesetResolver,PoseLandmarker}=await import(MPB+'/vision_bundle.mjs');
+   const fs=await FilesetResolver.forVisionTasks(MPB+'/wasm');
+   const mk=d=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numPoses:1});
+   try{poseL=await mk('GPU')}catch(e){poseL=await mk('CPU')}}
+  cam.stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480}},audio:false});
+  const v=$('vid');v.srcObject=cam.stream;await v.play();
+  cam.on=true;cam.cva=cam.raw=null;$('camBox').hidden=false;$('camCal').hidden=false;$('camOn').textContent='關閉鏡頭';$('camOn').className='ghost';
+  if($('src').value!=='cam')cam.prev=$('src').value;$('src').value='cam';camMsg('偵測中');requestAnimationFrame(camLoop);
+ }catch(e){const n=e&&e.name;camStop();
+  camMsg(n==='NotAllowedError'?'沒有鏡頭權限':n==='NotFoundError'?'找不到鏡頭':n==='NoMedia'?'這個瀏覽器不支援鏡頭':'鏡頭無法啟動',true);
+  $('camTip').textContent=n==='NotAllowedError'?'請在瀏覽器網址列旁允許使用相機，再按一次「開啟鏡頭」。':n==='NotFoundError'?'這台裝置沒有可用的鏡頭，可以到「設定 › 測試工具」改用虛擬測資。':'鏡頭或 MediaPipe 載入失敗：'+((e&&e.message)||n||'未知錯誤')+'。請確認網路連線後再試一次。'}
+ finally{$('camOn').disabled=false}}
+function camStop(){cam.on=false;cam.cva=cam.raw=null;cam.cal=null;if(cam.stream){cam.stream.getTracks().forEach(t=>t.stop());cam.stream=null}
+ $('camBox').hidden=true;$('camCal').hidden=true;$('camCal').textContent='坐正校正';$('camOn').textContent='開啟鏡頭';$('camOn').className='';camMsg('尚未開啟');
+ if($('src').value==='cam')$('src').value=cam.prev||'sim'}
+function camLoop(){if(!cam.on)return;const v=$('vid'),now=performance.now();
+ if(v.readyState>=2&&now-cam.last>66){cam.last=now;try{const r=poseL.detectForVideo(v,now);camUse(r.landmarks&&r.landmarks[0],v)}catch(e){}}
+ requestAnimationFrame(camLoop)}
+function camUse(lm,v){const C=$('cv'),W=v.videoWidth,H=v.videoHeight;if(C.width!==W){C.width=W;C.height=H}
+ const g=C.getContext('2d');g.clearRect(0,0,W,H);const B=$('camBadge');
+ if(!lm){cam.cva=null;B.textContent='看不到人';camMsg('看不到人',true);return}
+ const vis=p=>p.visibility==null?1:p.visibility,l=vis(lm[7])+vis(lm[11]),r=vis(lm[8])+vis(lm[12]),
+  e=l>=r?lm[7]:lm[8],sh=l>=r?lm[11]:lm[12],o=l>=r?lm[12]:lm[11];
+ if(Math.min(vis(e),vis(sh))<.5){cam.cva=null;B.textContent='耳朵或肩膀沒入鏡';camMsg('請調整位置',true);return}
+ const ex=e.x*W,ey=e.y*H,sx=sh.x*W,sy=sh.y*H,dy=sy-ey,dx=Math.abs(ex-sx);
+ if(dy<=5){cam.cva=null;B.textContent='請坐正面向前方';return}
+ const front=Math.abs(sh.x-o.x)*W>dy*1.1&&vis(o)>.6;
+ const raw=Math.atan2(dy,dx)*180/Math.PI;cam.raw=cam.raw==null?raw:cam.raw*.7+raw*.3;
+ if(cam.cal){cam.cal.push(raw)}
+ const cv=Math.max(20,Math.min(70,cam.raw+cam.off));cam.cva=front?null:cv;
+ const col=front?'#ff9f0a':cv>=cfg().thr?'#30d158':cv>=cfg().thr-8?'#ff9f0a':'#ff453a';
+ g.lineWidth=Math.max(3,W/160);g.strokeStyle='rgba(255,255,255,.8)';g.setLineDash([8,6]);g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+(ex>sx?1:-1)*Math.max(dx,W*.2),sy);g.stroke();g.setLineDash([]);
+ g.strokeStyle=col;g.beginPath();g.moveTo(sx,sy);g.lineTo(ex,ey);g.stroke();
+ g.fillStyle=col;[[ex,ey],[sx,sy]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,W/70,0,7);g.fill()});
+ if(front){B.textContent='請改成側面對鏡頭';camMsg('需要側面',true);return}
+ B.textContent='CVA '+cv.toFixed(0)+'°';camMsg('偵測中');
+ if(!tm||$('src').value==='cam'){$('cva').value=cv;live()}}
+$('camOn').onclick=()=>cam.on?camStop():camStart();
+$('camCal').onclick=()=>{if(!cam.on||cam.cal)return;cam.cal=[];let n=3;$('camCal').textContent='請坐正… '+n;
+ const t=setInterval(()=>{n--;if(n>0){$('camCal').textContent='請坐正… '+n;return}clearInterval(t);
+  const a=cam.cal;cam.cal=null;if(a.length<5){$('camCal').textContent='校正失敗，再試一次';return}
+  a.sort((x,y)=>x-y);const m=a[Math.floor(a.length/2)];cam.off=cfg().neu-m;try{localStorage.setItem('spine-cam-off',cam.off)}catch(e){}
+  $('camCal').textContent='已校正 ✓';setTimeout(()=>{if(cam.on)$('camCal').textContent='坐正校正'},2000)},1000)};
+$('src').addEventListener('change',()=>{if($('src').value==='cam'&&!cam.on)camStart();else if($('src').value!=='cam'&&cam.on){cam.prev=$('src').value;camStop();}});
+
 // 由下方 Firebase 模組呼叫
 window.spineCloud={
  acct,loginUI,
