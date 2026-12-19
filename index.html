@@ -499,7 +499,8 @@ function live(){
 function days(){const m={};segs.forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
  return Object.keys(m).sort().map(d=>{const a=m[d],T=a.reduce((p,s)=>p+s.m,0),w=f=>a.reduce((p,s)=>p+s.m*f(s),0)/T;
   const good=a.filter(s=>s.cva>=cfg().thr).reduce((p,s)=>p+s.m,0),exp=a.reduce((p,s)=>p+s.m*(loadOf(s.cva)-1),0);
-  return{d,T,cva:w(s=>s.cva),sd:w(s=>s.sd),load:w(s=>loadOf(s.cva)),good,exp,net:good-exp}})}
+  const sm=a.filter(s=>s.sd!=null),sT=sm.reduce((p,s)=>p+s.m,0);
+  return{d,T,cva:w(s=>s.cva),sd:sT?sm.reduce((p,s)=>p+s.m*s.sd,0)/sT:null,load:w(s=>loadOf(s.cva)),good,exp,net:good-exp}})}
 function chart(el,v,o){const W=420,H=170,L=34,B=22,n=Math.max(v.length,1),bw=(W-L-8)/n;
  const y=x=>H-B-(x-o.min)/(o.max-o.min)*(H-B-8);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.label}">`;
  [o.min,(o.min+o.max)/2,o.max].forEach(t=>s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#e5e5ea"/><text x="2" y="${y(t)+4}">${t}</text>`);
@@ -522,14 +523,14 @@ function render(){
  $('tbl').innerHTML=L.length?L.slice().reverse().map(r=>{const dt=new Date(r.d+'T00:00'),gr=Math.round(100*r.good/r.T);
   return `<div class="day"><div class="dd"><b>${r.d.slice(5).replace('-','/')}</b><span>週${WD[dt.getDay()]}</span></div>`+
   `<div class="dm"><div class="t">良好坐姿 <b>${gr}%</b>・共 ${r.T} 分</div><div class="bar"><i style="width:${gr}%"></i></div>`+
-  `<div class="t">CVA ${r.cva.toFixed(1)}°・負荷 ×${r.load.toFixed(1)}・${r.sd>0?'右肩低 ':r.sd<0?'左肩低 ':'肩高差 '}${Math.abs(r.sd).toFixed(1)}%</div></div>`+
+  `<div class="t">CVA ${r.cva.toFixed(1)}°・負荷 ×${r.load.toFixed(1)}・${r.sd==null?'肩高差未測量':(r.sd>0?'右肩低 ':r.sd<0?'左肩低 ':'肩高差 ')+Math.abs(r.sd).toFixed(1)+'%'}</div></div>`+
   `<div class="dn2 ${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${Math.abs(r.net).toFixed(0)}<small>+${r.good.toFixed(0)} / −${r.exp.toFixed(0)}</small></div></div>`}).join('')
   :'<div class="empty">還沒有紀錄。<br>到「即時偵測」偵測一次，或在「設定」產生虛擬資料。</div>';
  chart($('c1'),L.map(r=>({d:r.d,v:r.cva,c:status(r.cva)[1]})),{min:20,max:70,lines:[c.thr],label:'每日平均顱椎角'});
- chart($('c2'),L.map(r=>({d:r.d,v:r.sd,c:Math.abs(r.sd)>=c.sdT?'var(--bd)':'var(--tl)'})),{min:-15,max:15,lines:[c.sdT,-c.sdT],line:1,label:'每日肩高差'});
+ const DS=D.filter(r=>r.sd!=null);chart($('c2'),DS.slice(-7).map(r=>({d:r.d,v:r.sd,c:Math.abs(r.sd)>=c.sdT?'var(--bd)':'var(--tl)'})),{min:-15,max:15,lines:[c.sdT,-c.sdT],line:1,label:'每日肩高差'});
  let st=0,side=0;
- if(D.length){const last=D[D.length-1];side=Math.sign(last.sd);
-  for(let i=D.length-1;i>=0;i--){if(Math.abs(D[i].sd)>=c.sdT&&Math.sign(D[i].sd)===side)st++;else break}
+ if(DS.length){const last=DS[DS.length-1];side=Math.sign(last.sd);
+  for(let i=DS.length-1;i>=0;i--){if(Math.abs(DS[i].sd)>=c.sdT&&Math.sign(DS[i].sd)===side)st++;else break}
   if(Math.abs(last.sd)<c.sdT)st=0}
  const a=$('alert'),hot=st>=c.dayT&&st>0;a.className='alert'+(hot?' hot':'');
  a.innerHTML=hot?`<b>${side>0?'右':'左'}肩比${side>0?'左':'右'}肩低，已連續 ${st} 天超過 ${c.sdT}%。</b><br>建議找學校護理師做一次前彎測驗，並附上這份長期紀錄。`
@@ -545,7 +546,7 @@ $('add').onclick=()=>{const m=+$('min').value;if(!$('date').value||!(m>0))return
  addSegs([{d:$('date').value,m,cva:+$('cva').value,sd:+$('sd').value}])};
 $('exp').onclick=()=>{$('json').value=JSON.stringify(segs.map(clean))};
 $('imp').onclick=()=>{try{const a=JSON.parse($('json').value);
- if(!Array.isArray(a)||a.some(s=>!s.d||!(s.m>0)||isNaN(s.cva)||isNaN(s.sd)))throw 0;addSegs(a.map(clean));$('json').value=''}
+ if(!Array.isArray(a)||a.some(s=>!s.d||!(s.m>0)||isNaN(s.cva)||(s.sd!=null&&isNaN(s.sd))))throw 0;addSegs(a.map(clean));$('json').value=''}
  catch(e){$('json').value='格式不符，請用 [{"d":"2026-12-15","m":30,"cva":45,"sd":2.1}] 的格式。'}};
 ['cva','sd','hw'].forEach(i=>$(i).oninput=live);
 const PFK='spine-passbook-body';
@@ -574,7 +575,7 @@ $('testOn').onchange=applyTest;
 $('neu').addEventListener('change',()=>{$('stdCva').value=$('neu').value;try{localStorage.setItem('spine-std-cva',$('neu').value)}catch(e){}});
 let sess=[],tm=null,over=0,ac=null;
 const lim=()=>+$('lim').value||2.4,mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('bsz').value)||10);
-function buckets(){const b=[];for(let i=0;i<sess.length;i+=bsz()){const a=sess.slice(i,i+bsz());if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:av(x=>x.sd),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
+function buckets(){const b=[];for(let i=0;i<sess.length;i+=bsz()){const a=sess.slice(i,i+bsz());if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
 function renderSess(){const b=buckets(),t=cfg().thr;
  if(!b.length){$('ssum').textContent='尚未開始偵測。';chart($('s1'),[],{min:20,max:70,lines:[t],label:'每段平均 CVA',empty:'按「開始偵測」後，這裡會畫出 CVA 變化'});chart($('s2'),[],{min:0,max:100,lines:[50],line:1,label:'每段良好坐姿比例',empty:'以及每段的良好坐姿比例'});return}
  const f=b[0],l=b[b.length-1],d=l.cva-f.cva;
@@ -591,7 +592,7 @@ function alertOut(load,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.
  if($('mS').checked)beep(u);
  if($('mV').checked){void W.offsetWidth;W.className='buzz';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
 function tick(){let c=+$('cva').value,s=+$('sd').value;
- if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){$('toast').textContent=window.spineCam&&window.spineCam.on()?window.spineCam.msg:'請先在「鏡頭偵測」按「開啟鏡頭」並校正（暫停計時）。';progUI();return}c=r.cva;s=r.sd;$('cva').value=c;$('sd').value=s}
+ if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){$('toast').textContent=window.spineCam&&window.spineCam.on()?window.spineCam.msg:'請先在「鏡頭偵測」按「開啟鏡頭」並校正（暫停計時）。';progUI();return}c=r.cva;s=r.sd;$('cva').value=c;if(s!=null)$('sd').value=s}
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
  live();sess.push({cva:c,sd:s});const k=loadOf(c);over=k>=lim()?over+1:0;
@@ -603,12 +604,12 @@ function progUI(){const n=sess.length;$('prog').firstElementChild.style.width=du
  if(tm&&dur&&n>=dur)finish()}
 function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';$('go').classList.remove('on');alertOut(0,false);$('toast').textContent='已停止偵測。'}
 function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=mpt(),cv=sess.reduce((p,x)=>p+x.cva,0)/n,
- g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=g*m-sess.reduce((p,x)=>p+(loadOf(x.cva)-1)*m,0),gp=100*g/n,sdA=sess.reduce((p,x)=>p+x.sd,0)/n;
+ g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=g*m-sess.reduce((p,x)=>p+(loadOf(x.cva)-1)*m,0),gp=100*g/n,sdM=sess.filter(x=>x.sd!=null),sdA=sdM.length?sdM.reduce((p,x)=>p+x.sd,0)/sdM.length:null;
  stopS();$('sv').onclick();
  $('resSub').textContent='共 '+mmss(n)+'，已自動存入存摺';
  $('resScore').textContent=(pts>=0?'+':'−')+Math.abs(pts).toFixed(0);$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
  $('resGood').textContent=gp.toFixed(0)+'%';$('resLoad').textContent='×'+ld.toFixed(1);$('resCva').textContent=cv.toFixed(0)+'°';
- const sdNo=!$('sdOn').checked&&$('src').value==='cam';$('resSd').textContent=sdNo?'未測量':Math.abs(sdA)<.5?'0%':(Math.abs(sdA).toFixed(1)+'%'+(sdA>0?' 右低':' 左低'));$('resSd').style.color=Math.abs(sdA)>=cfg().sdT?'var(--wn)':'';
+ const sdNo=sdA==null;$('resSd').textContent=sdNo?'未測量':Math.abs(sdA)<.5?'0%':(Math.abs(sdA).toFixed(1)+'%'+(sdA>0?' 右低':' 左低'));$('resSd').style.color=Math.abs(sdA)>=cfg().sdT?'var(--wn)':'';
  $('resMsg').textContent=(gp>=80?'很棒！這次大部分時間都維持良好坐姿，脊椎存款增加了。':gp>=50?'還不錯，但有一段時間頭往前傾。試著把螢幕調高、背靠椅背。':'這次頭前傾的時間偏多，頸椎負擔較大。建議到「健康提醒」看改善建議。')+(!sdNo&&Math.abs(sdA)>=cfg().sdT?' 另外這次'+(sdA>0?'右':'左')+'肩平均比較低（'+Math.abs(sdA).toFixed(1)+'%），注意書包背法和坐姿是否歪向一邊。':'');
  const D=$('resD');try{D.showModal()}catch(e){D.setAttribute('open','')}}
 $('resBook').onclick=()=>{$('resD').close();showTab($('t-book'))};
@@ -620,7 +621,7 @@ $('go').onclick=()=>{if(tm){finish();return}
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
  sess=[];over=0;$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
- const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:+b.sd.toFixed(1)}));
+ const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1)}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
 function assess(){const c=cfg(),A=days();
  const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
@@ -653,8 +654,8 @@ function assess(){const c=cfg(),A=days();
   if(P&&W.ratio>P.ratio+.05)tips.push('<b>比上週進步，繼續保持！</b>維持現在的習慣，下週試著把良好坐姿再提高 10%。');
  }
  // 肩高差
- let st=0;if(A.length){const sd=A[A.length-1].sd,sg=Math.sign(sd);if(Math.abs(sd)>=c.sdT)for(let i=A.length-1;i>=0;i--){if(Math.abs(A[i].sd)>=c.sdT&&Math.sign(A[i].sd)===sg)st++;else break}}
- if(st>=c.dayT){const side=A[A.length-1].sd>0?'右':'左';tips.unshift(`<b>${side}肩已連續 ${st} 天比較低，請找學校護理師做前彎測驗。</b>帶上這份紀錄，也留意書包是不是都背在同一邊。`)}
+ const AS=A.filter(r=>r.sd!=null);let st=0;if(AS.length){const sd=AS[AS.length-1].sd,sg=Math.sign(sd);if(Math.abs(sd)>=c.sdT)for(let i=AS.length-1;i>=0;i--){if(Math.abs(AS[i].sd)>=c.sdT&&Math.sign(AS[i].sd)===sg)st++;else break}}
+ if(st>=c.dayT){const side=AS[AS.length-1].sd>0?'右':'左';tips.unshift(`<b>${side}肩已連續 ${st} 天比較低，請找學校護理師做前彎測驗。</b>帶上這份紀錄，也留意書包是不是都背在同一邊。`)}
  else if(st>=2)tips.push(`<b>注意肩膀高低。</b>最近 ${st} 天肩高差偏大，書包改成雙肩背，避免總是側同一邊坐。`);
  if(W&&!tips.length)tips.push('<b>目前沒有需要特別改善的地方。</b>繼續每天記錄，每 50 分鐘起身伸展一下。');
  if(W)tips.push('<b>每天做 1 分鐘收下巴運動。</b>背貼牆站直，把下巴往後收、做出雙下巴，停 5 秒，重複 10 次。');
@@ -663,13 +664,15 @@ function assess(){const c=cfg(),A=days();
 const _r=render;render=function(){_r();assess()};
 // ===== 帳號與雲端同步（Firebase，Google 登入）=====
 let cloud=null,unsub=null;
-const clean=s=>({d:String(s.d),m:+s.m,cva:+s.cva,sd:+s.sd});
+const clean=s=>({d:String(s.d),m:+s.m,cva:+s.cva,sd:s.sd==null||s.sd===''||!isFinite(+s.sd)?null:+s.sd});
+// 雲端規則要求 sd 是數字：沒測量的肩高差存成 NaN（Firestore 支援），讀回來再轉成 null
+const toCloud=s=>Object.assign({},s,{sd:s.sd==null?NaN:s.sd});
 function acct(line,box,hot){$('acctLine').textContent=line;const b=$('acctBox');b.textContent=box;b.className='alert'+(hot?' hot':'');b.style.background=hot?'':'var(--sf2)'}
 function cloudErr(e){acct('同步發生問題，請稍後重新整理。','同步發生問題：'+((e&&e.message)||'無法連線')+'。這次的變更可能還沒存到雲端。',true)}
 function loginUI(on){$('login').hidden=on;$('logout').hidden=!on;$('loginTop').textContent=on?'登出':'用 Google 登入'}
 async function addSegs(L){
  if(!cloud){segs=segs.concat(L);save();render();return}
- try{for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(s=>cloud.add(clean(s))))}catch(e){cloudErr(e)}}
+ try{for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(s=>cloud.add(toCloud(clean(s)))))}catch(e){cloudErr(e)}}
 async function clearSegs(){
  if(!cloud){segs=[];save();render();return}
  const ids=segs.map(s=>s._id).filter(Boolean);
@@ -686,10 +689,10 @@ window.spineCloud={
   let first=true;const tmo=setTimeout(()=>acct('雲端資料還連不上，先顯示這台裝置的紀錄。','雲端資料暫時連不上，畫面上可能不是最新的紀錄。',true),10000);
   unsub=C.listen(async(list,fromCache)=>{
    if(fromCache)return;clearTimeout(tmo);
-   const local=segs.filter(s=>!s._id);cloud=C;segs=list;render();
+   const local=segs.filter(s=>!s._id);cloud=C;segs=list.map(s=>Object.assign(s,{sd:Number.isFinite(s.sd)?s.sd:null}));render();
    if(first){first=false;
     acct('☁︎ 已登入'+(name?' '+name:'')+'，紀錄會同步到你的每台裝置。','☁︎ 已用 Google 帳號登入'+(name?'：'+name:'')+'。紀錄會自動存到雲端，用同一個帳號在其他裝置登入，就會看到一樣的存摺。');
-    if(local.length){try{for(let i=0;i<local.length;i+=6)await Promise.all(local.slice(i,i+6).map(s=>C.add(clean(s))));
+    if(local.length){try{for(let i=0;i<local.length;i+=6)await Promise.all(local.slice(i,i+6).map(s=>C.add(toCloud(clean(s)))));
      try{localStorage.setItem(KEY,'[]')}catch(e){}
      acct('☁︎ 已登入'+(name?' '+name:'')+'，這台裝置的 '+local.length+' 筆紀錄已併入帳號。','☁︎ 已用 Google 帳號登入'+(name?'：'+name:'')+'。這台裝置原本的 '+local.length+' 筆紀錄已併入你的帳號，之後的紀錄都會自動存到雲端。')}catch(e){cloudErr(e)}}}
   },e=>{clearTimeout(tmo);cloud=null;cloudErr(e)})}
@@ -709,18 +712,21 @@ let sdOnV=true,sState='',sdBuf=[],sdOk=false,lastYaw=null,face,pose,stream,run=f
 try{mode=localStorage.getItem('spine-cam-mode')==='side'?'side':'front'}catch(e){}
 try{sdOnV=localStorage.getItem('spine-sd-on')!=='0'}catch(e){}
 $('sdOn').checked=sdOnV;
-function sdNote(){$('sdOnNote').textContent=sdOnV?'側面／斜角模式需要鏡頭角度在 70° 以內':'已關閉：側面鏡頭不限角度，肩高差記為 0';if(!sdOnV){$('camS').hidden=true;sState=''}}
-$('sdOn').onchange=()=>{sdOnV=$('sdOn').checked;try{localStorage.setItem('spine-sd-on',sdOnV?'1':'0')}catch(e){}sdBuf=[];sdOk=false;if(out)out.sd=0;sdNote()};
+function sdNote(){$('sdOnNote').textContent=sdOnV?'側面／斜角模式需要鏡頭角度在 70° 以內':'已關閉：側面鏡頭不限角度，肩高差不記錄、不納入側彎篩檢';if(!sdOnV){$('camS').hidden=true;sState=''}}
+$('sdOn').onchange=()=>{sdOnV=$('sdOn').checked;try{localStorage.setItem('spine-sd-on',sdOnV?'1':'0')}catch(e){}sdBuf=[];sdOk=false;sdNote()};
 sdNote();
-function sideHint(yaw){if(!sdOnV)return;const st=yaw<=70?'ok':'far';if(st===sState&&st==='ok')return;sState=st;const el=$('camS');el.hidden=false;
- el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
- el.textContent=st==='ok'?'肩高差 ✓ 鏡頭角度約 '+yaw.toFixed(0)+'°，兩邊肩膀都看得到，可以測量。':'要量肩高差，鏡頭太側面了（現在約 '+yaw.toFixed(0)+'°）。請把鏡頭往前移到你的斜前方 30°～60°，或關閉「同時測量肩高差」。'}
+function sideHint(yaw){if(!sdOnV)return;const st=yaw<=70?'ok':'far',el=$('camS');
+ if(st===sState){const y=$('sdYaw');if(y)y.textContent=yaw.toFixed(0);return}
+ sState=st;el.hidden=false;el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
+ if(st==='ok'){el.innerHTML='肩高差 ✓ 鏡頭角度約 <b id="sdYaw">'+yaw.toFixed(0)+'</b>°，兩邊肩膀都看得到，可以測量。';return}
+ el.innerHTML='要量肩高差，鏡頭太側面了（現在約 <b id="sdYaw">'+yaw.toFixed(0)+'</b>°），這段不會記錄肩高差。請把鏡頭往前移到你的斜前方 30°～60°，或<button type="button" class="ghost" id="sdOffBtn" style="margin-top:8px;width:100%;padding:8px">關閉肩高差測量（只量 CVA）</button>';
+ $('sdOffBtn').onclick=()=>{$('sdOn').checked=false;$('sdOn').onchange()}}
 const TIP={front:'正面模式：鏡頭放在螢幕上方正對你。校正前把頭髮放到耳後、帽子拿下，臉和雙肩都要在畫面內。',side:'側面／斜角模式：鏡頭放在你的斜前方或側邊都可以（和正面相差約 25°～90°），跟肩膀差不多高，讓耳朵和肩膀入鏡。系統會自動判斷角度並換算。鏡頭角度在 70° 以內時也會量肩高差；太側面時看不到遠側肩膀，就量不到。'};
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):NaN};
 const api=window.spineCam={msg:'請先在「鏡頭偵測」開啟鏡頭並校正。',
 reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等待校正';msg('標準角度改了，請重新按「校正」，坐直 5 秒。')}},
  on(){return run},
- read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:Math.max(-15,Math.min(15,out.sd))}}};
+ read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||(mode==='side'&&!sdOk)||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
 const msg=t=>{$('camMsg').textContent=t;api.msg=t};
 function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[]}}
 let MP=null;
@@ -738,9 +744,9 @@ async function load(){
 const COL=c=>{const t=+$('thr').value||48;return c>=t?'#30d158':c>=t-8?'#ff9f0a':'#ff453a'};
 let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
  if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
- const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||5,sdTxt=!sdOnV?'肩高差：未測量':mode==='side'&&!sdOk?'肩高差：鏡頭太側面，量不到':'肩高差 '+(Math.abs(r.sd)<.5?'0%':Math.abs(r.sd).toFixed(1)+'%'+(r.sd>0?'（右低）':'（左低）'));
- B.innerHTML='<b>CVA '+r.cva.toFixed(0)+'°</b><span>負荷 ×'+k.toFixed(1)+' 頭重・'+st+'</span><span style="display:block;margin-top:2px'+(sdOnV&&Math.abs(r.sd)>=sdT&&!(mode==='side'&&!sdOk)?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(r.cva)}
-let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;$('sd').value=r.sd;live()}
+ const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||5,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：鏡頭太側面，這段不記錄':'肩高差 '+(Math.abs(r.sd)<.5?'0%':Math.abs(r.sd).toFixed(1)+'%'+(r.sd>0?'（右低）':'（左低）'));
+ B.innerHTML='<b>CVA '+r.cva.toFixed(0)+'°</b><span>負荷 ×'+k.toFixed(1)+' 頭重・'+st+'</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(r.sd)>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(r.cva)}
+let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(r.sd!=null)$('sd').value=r.sd;live()}
 // 鏡頭高度提示：鏡頭水平擺放時，和鏡頭同高的東西會出現在畫面正中間。
 // 脖子（耳朵和肩膀的中點）落在畫面中間 35%～65% 的帶狀區，代表鏡頭大約在脖子高度，低頭時的變化最明顯。
 let hState='';function heightHint(ny,W,H){
