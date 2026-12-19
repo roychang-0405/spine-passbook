@@ -679,6 +679,8 @@ async function load(){
 // 側面／斜角模式：用 3D 骨架（worldLandmarks）判斷身體相對鏡頭轉了幾度，
 // 把「肩膀中點→耳朵中點」投影到身體的側面（矢狀面），算出與水平的夾角，等同從正側面看的 CVA 近似值。
 // 校正時把坐直的角度對齊到「站直時 CVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
+// 鏡頭結果即時帶到上方的「幾倍頭重」儀表、側面示意圖與 CVA 滑桿（不用按開始偵測也會動）
+let uiAt=0;function showLive(t){if(t-uiAt<150||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(mode==='front')$('sd').value=r.sd;live()}
 const yawOf=Q=>Math.atan2(Math.abs(Q[11].z-Q[12].z),Math.abs(Q[11].x-Q[12].x))/RAD; // 0°＝正對鏡頭，90°＝正側面
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2});
 function frameSide(W,H,t){
@@ -702,7 +704,7 @@ function frameSide(W,H,t){
   return}
  if(!cal||!cal.side)return msg('請先按「校正」。');
  if(Math.abs(cy-cal.yaw0)>15)return bad('你和鏡頭的角度跟校正時差很多（現在約 '+cy.toFixed(0)+'°，校正時約 '+cal.yaw0.toFixed(0)+'°），請轉回來或重新校正。');
- const cv=cur+cal.off;out=out?{cva:out.cva*.8+cv*.2,sd:0}:{cva:cv,sd:0};okAt=t;
+ const cv=cur+cal.off;out=out?{cva:out.cva*.8+cv*.2,sd:0}:{cva:cv,sd:0};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・鏡頭角度約 '+cy.toFixed(0)+'°';msg('偵測中。')}
 function setMode(m){mode=m;try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
  document.querySelectorAll('#camMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
@@ -740,7 +742,7 @@ function frame(){
  if(Math.abs(cur.sh/cal.sh0-1)>.15)return bad('肩寬和校正時差很多（換了衣服或移動了？），請重新校正。');
  const h=cur.S/cal.S0-1,dd=Math.max(-3,Math.min(15,cal.Z0*h/(1+h))),th=(+$('neu').value||53)*RAD; // dd＝頭相對肩膀前伸的公分數
  const cv=Math.atan2(L_CM*Math.sin(th),L_CM*Math.cos(th)+dd)/RAD;
- out=out?{cva:out.cva*.8+cv*.2,sd:out.sd*.8+cur.sd*.2}:{cva:cv,sd:cur.sd};okAt=t;
+ out=out?{cva:out.cva*.8+cv*.2,sd:out.sd*.8+cur.sd*.2}:{cva:cv,sd:cur.sd};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<60||v.readyState<2)return;last=t;try{frame()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function stop(){run=false;stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam')$('src').value='sim'}
