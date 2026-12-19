@@ -633,8 +633,9 @@ window.spineCloud={
    const local=segs.filter(s=>!s._id);cloud=C;segs=list;render();
    if(first){first=false;
     acct('☁︎ 已登入'+(name?' '+name:'')+'，紀錄會同步到你的每台裝置。','☁︎ 已用 Google 帳號登入'+(name?'：'+name:'')+'。紀錄會自動存到雲端，用同一個帳號在其他裝置登入，就會看到一樣的存摺。');
-    let moved=false;try{moved=localStorage.getItem(KEY+'-moved-'+C.uid)==='1'}catch(e){}
-    if(!list.length&&local.length&&!moved){await addSegs(local);try{localStorage.setItem(KEY+'-moved-'+C.uid,'1')}catch(e){}}}
+    if(local.length){try{for(let i=0;i<local.length;i+=6)await Promise.all(local.slice(i,i+6).map(s=>C.add(clean(s))));
+     try{localStorage.setItem(KEY,'[]')}catch(e){}
+     acct('☁︎ 已登入'+(name?' '+name:'')+'，這台裝置的 '+local.length+' 筆紀錄已併入帳號。','☁︎ 已用 Google 帳號登入'+(name?'：'+name:'')+'。這台裝置原本的 '+local.length+' 筆紀錄已併入你的帳號，之後的紀錄都會自動存到雲端。')}catch(e){cloudErr(e)}}}
   },e=>{clearTimeout(tmo);cloud=null;cloudErr(e)})}
 };
 renderSess();
@@ -662,7 +663,7 @@ if(!firebaseConfig.apiKey){
   const {initializeApp}=await import(B+'firebase-app.js');
   const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut,onAuthStateChanged}=await import(B+'firebase-auth.js');
   const {getFirestore,collection,doc,addDoc,deleteDoc,setDoc,getDoc,onSnapshot}=await import(B+'firebase-firestore.js');
-  const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app),prov=new GoogleAuthProvider();
+  const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app,'default'),prov=new GoogleAuthProvider();
   const login=async()=>{try{await signInWithPopup(auth,prov)}catch(e){
     if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')return signInWithRedirect(auth,prov);
     if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')S.acct('登入失敗','登入失敗：'+e.message,true)}};
