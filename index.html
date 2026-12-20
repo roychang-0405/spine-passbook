@@ -422,6 +422,8 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
  </div><div class="col">
  <h2 class="sec" style="display:flex;align-items:center;gap:8px">測試工具 <small>鏡頭請到「即時偵測」開啟</small><label class="sw" title="測試工具總開關"><input type="checkbox" id="testOn" checked aria-label="測試工具總開關"><span></span></label></h2>
+ <section class="card" id="tdC"><div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="flex:1">存摺納入測試資料<small class="note" style="display:block" id="tdNote"></small></span><label class="sw" title="存摺納入測試資料"><input type="checkbox" id="tdOn" checked aria-label="存摺納入測試資料"><span></span></label></div>
+  <button id="tdClr" class="danger" style="margin-top:10px;width:100%" hidden>只清除測試資料</button></section>
  <section class="card" id="testOff" hidden><p class="note" style="margin:0">測試工具已關閉：偵測只會使用鏡頭，虛擬情境、虛擬資料和手動滑桿都不會作用。要展示或測試時，再打開右上角的開關。</p></section>
  <section class="card" id="testC">
   <div id="simLock" class="alert" hidden style="margin-bottom:12px">鏡頭偵測中：虛擬情境、虛擬資料和手動滑桿已暫時關閉，避免影響測量。關閉鏡頭後會恢復。</div>
@@ -436,7 +438,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
    <button id="sim">產生 7 天虛擬資料</button>
    <button id="clr" class="danger">清除全部</button>
   </div>
-  <p class="note" style="margin:8px 0 0">「產生」會先清掉所有紀錄再填入虛擬資料；登入時雲端紀錄也會一起被清掉。</p>
+  <p class="note" style="margin:8px 0 0">「產生」會先清掉舊的測試資料再重新填入，鏡頭偵測的真實紀錄不受影響。虛擬測資、手動滑桿和手動加入的紀錄都算測試資料。</p>
 
   <details><summary>手動加入一筆紀錄</summary>
    <div class="row" style="margin-top:6px">
@@ -515,7 +517,8 @@ function live(){
  $('out').style.setProperty('--c',col);$('ring').setAttribute('stroke-dasharray',(Math.max(.03,Math.min(1,(k-1)/4.4))*395.8).toFixed(1)+' 527.8');$('cvaV').textContent=c.toFixed(1)+'°';
  $('sdV').textContent=(s>0?'右低 ':s<0?'左低 ':'')+Math.abs(s).toFixed(1)+'%';
 }
-function days(){const m={};segs.forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
+const tdOn=()=>$('tdOn').checked,vis=()=>tdOn()?segs:segs.filter(s=>!s.t);
+function days(){const m={};vis().forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
  return Object.keys(m).sort().map(d=>{const a=m[d],T=a.reduce((p,s)=>p+s.m,0),w=f=>a.reduce((p,s)=>p+s.m*f(s),0)/T;
   const good=a.filter(s=>s.cva>=cfg().thr).reduce((p,s)=>p+s.m,0),exp=a.reduce((p,s)=>p+s.m*(loadOf(s.cva)-1),0);
   const sm=a.filter(s=>s.sd!=null),sT=sm.reduce((p,s)=>p+s.m,0);
@@ -532,7 +535,7 @@ function chart(el,v,o){const W=420,H=170,L=34,B=22,n=Math.max(v.length,1),bw=(W-
   else s+=`<circle cx="${x}" cy="${pts[i][1]}" r="5" fill="#fff" stroke="${p.c}" stroke-width="2.5"/>`;
   s+=`<text x="${x}" y="${H-6}" text-anchor="middle">${p.d.slice(5).replace('-','/')}</text><text x="${x}" y="${pts[i][1]-6}" text-anchor="middle" style="fill:var(--ink)">${p.v.toFixed(1)}</text>`});
  el.innerHTML=s+'</svg>'}
-function render(){
+function render(){try{tdUI()}catch(e){}
  const D=days(),c=cfg(),L=D.slice(-7);
  {const t=D.find(r=>r.d===ds(new Date()));$('tdDate').textContent=ds(new Date()).slice(5).replace('-','/');
   if(t){$('tdGood').textContent=Math.round(100*t.good/t.T)+'%';$('tdMin').textContent='共 '+fm(t.T)+' 分鐘';$('tdLoad').textContent='×'+t.load.toFixed(1);$('tdKg').textContent='約 '+(t.load*hw()).toFixed(1)+' kg';const n=$('tdNet');n.textContent=(t.net>=0?'+':'−')+fm(Math.abs(t.net));n.className='sv '+(t.net>=0?'c-g':'c-r')}
@@ -558,11 +561,11 @@ function render(){
 const rnd=(a,b)=>a+Math.random()*(b-a);
 $('sim').onclick=async()=>{const sk=$('skew').checked,L=[];
  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const base=rnd(41,51);
-  for(let j=0,n=4+Math.floor(rnd(0,3));j<n;j++)L.push({d:ds(d),m:Math.round(rnd(20,60)),cva:+(base+rnd(-6,6)).toFixed(1),sd:+((sk?5+(6-i)*.5:0)+rnd(-1.5,1.5)).toFixed(1)})}
- await clearSegs();await addSegs(L)};
+  for(let j=0,n=4+Math.floor(rnd(0,3));j<n;j++)L.push({d:ds(d),m:Math.round(rnd(20,60)),cva:+(base+rnd(-6,6)).toFixed(1),sd:+((sk?5+(6-i)*.5:0)+rnd(-1.5,1.5)).toFixed(1),t:1})}
+ await clearSegs(s=>s.t);await addSegs(L)};
 $('clr').onclick=()=>clearSegs();
 $('add').onclick=()=>{const m=+$('min').value;if(!$('date').value||!(m>0))return;
- addSegs([{d:$('date').value,m,cva:+$('cva').value,sd:+$('sd').value}])};
+ addSegs([{d:$('date').value,m,cva:+$('cva').value,sd:+$('sd').value,t:1}])};
 $('exp').onclick=()=>{$('json').value=JSON.stringify(segs.map(clean))};
 $('imp').onclick=()=>{try{const a=JSON.parse($('json').value);
  if(!Array.isArray(a)||a.some(s=>!s.d||!(s.m>0)||isNaN(s.cva)||(s.sd!=null&&isNaN(s.sd))))throw 0;addSegs(a.map(clean));$('json').value=''}
@@ -591,8 +594,13 @@ function applyTest(){const on=$('testOn').checked,cam=!!(window.spineCam&&window
  $('cva').disabled=!on||cam}
 try{if(localStorage.getItem('spine-test-on')==='0')$('testOn').checked=false}catch(e){}
 $('testOn').onchange=applyTest;
+// 測試資料開關：虛擬測資、手動滑桿、手動加入、產生 7 天虛擬資料的紀錄都標成測試資料；關掉時存摺、報告、側彎篩檢都不算它們
+function tdUI(){const n=segs.filter(s=>s.t).length;$('tdNote').textContent=(tdOn()?'開啟：測試資料和鏡頭紀錄一起顯示、一起計算':'關閉：存摺、週報、側彎篩檢只算鏡頭偵測的真實紀錄')+(n?'。目前有 '+n+' 筆測試資料':'。目前沒有測試資料');$('tdClr').hidden=!n}
+try{if(localStorage.getItem('spine-td-on')==='0')$('tdOn').checked=false}catch(e){}
+$('tdOn').onchange=()=>{try{localStorage.setItem('spine-td-on',tdOn()?'1':'0')}catch(e){}render()};
+$('tdClr').onclick=()=>clearSegs(s=>s.t);
 $('neu').addEventListener('change',()=>{$('stdCva').value=$('neu').value;try{localStorage.setItem('spine-std-cva',$('neu').value)}catch(e){}});
-let sessMpt=1,sess=[],tm=null,over=0,ac=null;
+let sessT=false,sessMpt=1,sess=[],tm=null,over=0,ac=null;
 const lim=()=>+$('lim').value||2.4,mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('bsz').value)||10);
 function buckets(sz){sz=sz||bsz();const b=[];for(let i=0;i<sess.length;i+=sz){const a=sess.slice(i,i+sz);if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
 // 本次姿勢變化：一張 CVA 折線圖（背景分成良好／注意／過低三個區），下面一條時間比例長條
@@ -654,9 +662,9 @@ try{if(!localStorage.getItem('spine-guide-off'))$('guide').hidden=false}catch(e)
 $('guideX').onclick=()=>{$('guide').hidden=true;try{localStorage.setItem('spine-guide-off','1')}catch(e){}};
 $('go').onclick=()=>{if(tm){finish();return}
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
- sessMpt=$('src').value==='sim'?mpt():1/60;sess=[];over=0;$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
+ sessMpt=$('src').value==='sim'?mpt():1/60;sessT=$('src').value!=='cam';sess=[];over=0;$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
- const L=buckets(sessMpt<1?60:bsz()).map(b=>({d,m:+(b.n*sessMpt).toFixed(2),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1)}));
+ const L=buckets(sessMpt<1?60:bsz()).map(b=>({d,m:+(b.n*sessMpt).toFixed(2),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1),...(sessT?{t:1}:{})}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
 function assess(){const c=cfg(),A=days();
  const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
@@ -699,18 +707,20 @@ function assess(){const c=cfg(),A=days();
 const _r=render;render=function(){_r();assess()};
 // ===== 帳號與雲端同步（Firebase，Google 登入）=====
 let cloud=null,unsub=null;
-const clean=s=>({d:String(s.d),m:+s.m,cva:+s.cva,sd:s.sd==null||s.sd===''||!isFinite(+s.sd)?null:+s.sd});
+const clean=s=>Object.assign({d:String(s.d),m:+s.m,cva:+s.cva,sd:s.sd==null||s.sd===''||!isFinite(+s.sd)?null:+s.sd},s.t?{t:1}:{});
 // 雲端規則要求 sd 是數字：沒測量的肩高差存成 NaN（Firestore 支援），讀回來再轉成 null
-const toCloud=s=>Object.assign({},s,{sd:s.sd==null?NaN:s.sd});
+// 測試資料標記：雲端規則只允許 d/m/cva/sd 四個欄位，所以把標記接在日期後面存成「2026-12-20|t」，讀回來再拆開
+const toCloud=s=>({d:s.t?s.d+'|t':s.d,m:s.m,cva:s.cva,sd:s.sd==null?NaN:s.sd}),
+ fromCloud=s=>{const t=/\|t$/.test(s.d||'');return Object.assign(s,{d:t?s.d.slice(0,-2):s.d,sd:Number.isFinite(s.sd)?s.sd:null},t?{t:1}:{})};
 function acct(line,box,hot){$('acctLine').textContent=line;const b=$('acctBox');b.textContent=box;b.className='alert'+(hot?' hot':'');b.style.background=hot?'':'var(--sf2)'}
 function cloudErr(e){acct('同步發生問題，請稍後重新整理。','同步發生問題：'+((e&&e.message)||'無法連線')+'。這次的變更可能還沒存到雲端。',true)}
 function loginUI(on){$('login').hidden=on;$('logout').hidden=!on;$('loginTop').textContent=on?'登出':'用 Google 登入'}
 async function addSegs(L){
  if(!cloud){segs=segs.concat(L);save();render();return}
  try{for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(s=>cloud.add(toCloud(clean(s)))))}catch(e){cloudErr(e)}}
-async function clearSegs(){
- if(!cloud){segs=[];save();render();return}
- const ids=segs.map(s=>s._id).filter(Boolean);
+async function clearSegs(f){const del=f?segs.filter(f):segs;
+ if(!cloud){segs=f?segs.filter(s=>!f(s)):[];save();render();return}
+ const ids=del.map(s=>s._id).filter(Boolean);
  try{for(let i=0;i<ids.length;i+=6)await Promise.all(ids.slice(i,i+6).map(id=>cloud.del(id)))}catch(e){cloudErr(e)}}
 // 由下方 Firebase 模組呼叫
 window.spineCloud={
@@ -724,7 +734,7 @@ window.spineCloud={
   let first=true;const tmo=setTimeout(()=>acct('雲端資料還連不上，先顯示這台裝置的紀錄。','雲端資料暫時連不上，畫面上可能不是最新的紀錄。',true),10000);
   unsub=C.listen(async(list,fromCache)=>{
    if(fromCache)return;clearTimeout(tmo);
-   const local=segs.filter(s=>!s._id);cloud=C;segs=list.map(s=>Object.assign(s,{sd:Number.isFinite(s.sd)?s.sd:null}));render();
+   const local=segs.filter(s=>!s._id);cloud=C;segs=list.map(fromCloud);render();
    if(first){first=false;
     acct('☁︎ '+(name||'已登入')+'・已同步','☁︎ 已用 Google 帳號登入'+(name?'：'+name:'')+'。紀錄會自動存到雲端，用同一個帳號在其他裝置登入，就會看到一樣的存摺。');
     if(local.length){try{for(let i=0;i<local.length;i+=6)await Promise.all(local.slice(i,i+6).map(s=>C.add(toCloud(clean(s)))));
