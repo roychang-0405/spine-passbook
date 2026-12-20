@@ -439,7 +439,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
   <details><summary>取樣設定</summary>
    <div class="row"><div><label>每段取樣筆數</label><input id="bsz" type="number" value="10"></div><div><label>每筆代表分鐘</label><input id="mpt" type="number" step="0.5" value="1"></div></div>
-   <p class="note">測試時 1 秒取樣 1 筆。「每筆代表分鐘」把測試加速成真實時間。</p>
+   <p class="note">每秒取樣 1 筆。「每筆代表分鐘」只用在<b>虛擬測資</b>，把測試加速；鏡頭和手動滑桿一律按真實時間記錄（60 秒＝1 分鐘，每分鐘存成一筆）。</p>
   </details>
 
   <details><summary>門檻設定（暫定值）</summary>
@@ -488,7 +488,11 @@ const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Strin
 function loadOf(cva){const f=Math.max(0,Math.min(60,cfg().neu-cva));
  for(let i=1;i<PTS.length;i++){const[a,x]=PTS[i-1],[b,y]=PTS[i];if(f<=b)return x+(y-x)*(f-a)/(b-a)}return 5.4}
 const flexOf=c=>Math.max(0,Math.min(60,cfg().neu-c));
-function status(c){const t=cfg().thr;return c>=t?['良好','var(--tl)']:c>=t-8?['注意','var(--wn)']:['過低','var(--bd)']}
+// 狀態判斷只有一個標準：CVA ≥ 良好門檻＝良好；負荷 ≥ 警戒倍數＝過低（紅色，也會觸發提醒）；中間＝注意
+const limV=()=>+document.getElementById('lim').value||2.4;
+function status(c){const t=cfg().thr;return c>=t?['良好','var(--tl)']:loadOf(c)>=limV()?['過低','var(--bd)']:['注意','var(--wn)']}
+// 分鐘、點數的顯示：小於 10 顯示到小數一位
+const fm=x=>Math.abs(x)<10?(Math.round(x*10)/10).toString():Math.round(x).toString();
 function live(){
  const c=+$('cva').value,s=+$('sd').value,k=loadOf(c),[t,col]=status(c);
  const r=c*Math.PI/180,ex=60+95*Math.cos(r),ey=190-95*Math.sin(r);
@@ -521,15 +525,15 @@ function chart(el,v,o){const W=420,H=170,L=34,B=22,n=Math.max(v.length,1),bw=(W-
 function render(){
  const D=days(),c=cfg(),L=D.slice(-7);
  {const t=D.find(r=>r.d===ds(new Date()));$('tdDate').textContent=ds(new Date()).slice(5).replace('-','/');
-  if(t){$('tdGood').textContent=Math.round(100*t.good/t.T)+'%';$('tdMin').textContent='共 '+t.T+' 分鐘';$('tdLoad').textContent='×'+t.load.toFixed(1);$('tdKg').textContent='約 '+(t.load*hw()).toFixed(1)+' kg';const n=$('tdNet');n.textContent=(t.net>=0?'+':'−')+Math.abs(t.net).toFixed(0);n.className='sv '+(t.net>=0?'c-g':'c-r')}
+  if(t){$('tdGood').textContent=Math.round(100*t.good/t.T)+'%';$('tdMin').textContent='共 '+fm(t.T)+' 分鐘';$('tdLoad').textContent='×'+t.load.toFixed(1);$('tdKg').textContent='約 '+(t.load*hw()).toFixed(1)+' kg';const n=$('tdNet');n.textContent=(t.net>=0?'+':'−')+fm(Math.abs(t.net));n.className='sv '+(t.net>=0?'c-g':'c-r')}
   else{['tdGood','tdLoad','tdNet'].forEach(i=>$(i).textContent='–');$('tdMin').textContent='今天還沒有紀錄';$('tdKg').textContent=''}}
  const WD='日一二三四五六',sumIn=L.reduce((p,r)=>p+r.good,0),sumOut=L.reduce((p,r)=>p+r.exp,0),net=sumIn-sumOut;
- $('bkNet').textContent=(net>=0?'+':'−')+Math.abs(net).toFixed(0);$('bkIn').textContent='+'+sumIn.toFixed(0);$('bkOut').textContent='−'+sumOut.toFixed(0);
+ $('bkNet').textContent=(net>=0?'+':'−')+fm(Math.abs(net));$('bkIn').textContent='+'+fm(sumIn);$('bkOut').textContent='−'+fm(sumOut);
  $('tbl').innerHTML=L.length?L.slice().reverse().map(r=>{const dt=new Date(r.d+'T00:00'),gr=Math.round(100*r.good/r.T);
   return `<div class="day"><div class="dd"><b>${r.d.slice(5).replace('-','/')}</b><span>週${WD[dt.getDay()]}</span></div>`+
-  `<div class="dm"><div class="t">良好坐姿 <b>${gr}%</b>・共 ${r.T} 分</div><div class="bar"><i style="width:${gr}%"></i></div>`+
+  `<div class="dm"><div class="t">良好坐姿 <b>${gr}%</b>・共 ${fm(r.T)} 分</div><div class="bar"><i style="width:${gr}%"></i></div>`+
   `<div class="t">CVA ${r.cva.toFixed(1)}°・負荷 ×${r.load.toFixed(1)}・${r.sd==null?'肩高差未測量':(r.sd>0?'右肩低 ':r.sd<0?'左肩低 ':'肩高差 ')+Math.abs(r.sd).toFixed(1)+'%'}</div></div>`+
-  `<div class="dn2 ${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${Math.abs(r.net).toFixed(0)}<small>+${r.good.toFixed(0)} / −${r.exp.toFixed(0)}</small></div></div>`}).join('')
+  `<div class="dn2 ${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${fm(Math.abs(r.net))}<small>+${fm(r.good)} / −${fm(r.exp)}</small></div></div>`}).join('')
   :'<div class="empty">還沒有紀錄。<br>到「即時偵測」偵測一次，或在「設定」產生虛擬資料。</div>';
  chart($('c1'),L.map(r=>({d:r.d,v:r.cva,c:status(r.cva)[1]})),{min:20,max:70,lines:[c.thr],label:'每日平均顱椎角'});
  const DS=D.filter(r=>r.sd!=null);chart($('c2'),DS.slice(-7).map(r=>({d:r.d,v:r.sd,c:Math.abs(r.sd)>=c.sdT?'var(--bd)':'var(--tl)'})),{min:-15,max:15,lines:[c.sdT,-c.sdT],line:1,label:'每日肩高差'});
@@ -578,20 +582,20 @@ function applyTest(){const on=$('testOn').checked,cam=!!(window.spineCam&&window
 try{if(localStorage.getItem('spine-test-on')==='0')$('testOn').checked=false}catch(e){}
 $('testOn').onchange=applyTest;
 $('neu').addEventListener('change',()=>{$('stdCva').value=$('neu').value;try{localStorage.setItem('spine-std-cva',$('neu').value)}catch(e){}});
-let sess=[],tm=null,over=0,ac=null;
+let sessMpt=1,sess=[],tm=null,over=0,ac=null;
 const lim=()=>+$('lim').value||2.4,mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('bsz').value)||10);
-function buckets(){const b=[];for(let i=0;i<sess.length;i+=bsz()){const a=sess.slice(i,i+bsz());if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
+function buckets(sz){sz=sz||bsz();const b=[];for(let i=0;i<sess.length;i+=sz){const a=sess.slice(i,i+sz);if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
 function renderSess(){const b=buckets(),t=cfg().thr;
  if(!b.length){$('ssum').textContent='尚未開始偵測。';chart($('s1'),[],{min:20,max:70,lines:[t],label:'每段平均 CVA',empty:'按「開始偵測」後，這裡會畫出 CVA 變化'});chart($('s2'),[],{min:0,max:100,lines:[50],line:1,label:'每段良好坐姿比例',empty:'以及每段的良好坐姿比例'});return}
  const f=b[0],l=b[b.length-1],d=l.cva-f.cva;
- $('ssum').innerHTML=`已偵測約 ${(sess.length*mpt()).toFixed(0)} 分鐘。CVA <b>${f.cva.toFixed(1)}° → ${l.cva.toFixed(1)}°</b>（${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}°），良好坐姿 <b>${f.ratio.toFixed(0)}% → ${l.ratio.toFixed(0)}%</b>。`;
+ $('ssum').innerHTML=`已偵測約 ${fm(sess.length*sessMpt)} 分鐘${sessMpt<1?'（'+sess.length+' 秒）':''}。CVA <b>${f.cva.toFixed(1)}° → ${l.cva.toFixed(1)}°</b>（${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}°），良好坐姿 <b>${f.ratio.toFixed(0)}% → ${l.ratio.toFixed(0)}%</b>。`;
  const L=b.slice(-12),o=b.length-L.length;
  chart($('s1'),L.map((x,i)=>({d:'0000-'+(o+i+1),v:x.cva,c:status(x.cva)[1]})),{min:20,max:70,lines:[t],label:'每段平均 CVA'});
  chart($('s2'),L.map((x,i)=>({d:'0000-'+(o+i+1),v:x.ratio,c:x.ratio>=50?'var(--tl)':'var(--bd)'})),{min:0,max:100,lines:[50],line:1,label:'每段良好坐姿比例'})}
 function beep(u){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440+u*440;g.gain.value=.03+.25*u;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}catch(e){}}
 function alertOut(load,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min(1,Math.max(0,(load-lim())/1.2));
  W.className='';L.style.opacity=.15;L.style.boxShadow='none';T.className='';
- if(!fire){T.textContent=`負荷 ×${load.toFixed(1)} 頭重，在可接受範圍。`;return}
+ if(!fire){T.textContent=!load?'':load>=lim()?`負荷 ×${load.toFixed(1)} 頭重，已達警戒 ×${lim()}，再持續一下就會提醒。`:load>loadOf(cfg().thr)+.01?`頭有點往前：負荷 ×${load.toFixed(1)} 頭重，還沒到警戒 ×${lim()}。`:`姿勢良好：負荷 ×${load.toFixed(1)} 頭重。`;return}
  if($('mL').checked){L.style.opacity=.35+.65*u;L.style.boxShadow=`0 0 ${12+40*u}px #ffcc00`}
  if($('mT').checked){T.className='hot';T.textContent=`負荷 ×${load.toFixed(1)} 頭重，超過警戒：請把頭抬起、背靠椅背。`}else T.textContent='';
  if($('mS').checked)beep(u);
@@ -608,11 +612,11 @@ function progUI(){const n=sess.length;$('prog').firstElementChild.style.width=du
  if(tm)$('go').textContent=dur?'結束偵測・剩 '+mmss(Math.max(0,dur-n)):'結束偵測・已 '+mmss(n);
  if(tm&&dur&&n>=dur)finish()}
 function stopS(){clearInterval(tm);tm=null;$('go').textContent='開始偵測';$('go').classList.remove('on');alertOut(0,false);$('toast').textContent='已停止偵測。'}
-function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=mpt(),cv=sess.reduce((p,x)=>p+x.cva,0)/n,
+function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=sessMpt,cv=sess.reduce((p,x)=>p+x.cva,0)/n,
  g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=g*m-sess.reduce((p,x)=>p+(loadOf(x.cva)-1)*m,0),gp=100*g/n,sdM=sess.filter(x=>x.sd!=null),sdA=sdM.length?sdM.reduce((p,x)=>p+x.sd,0)/sdM.length:null;
  stopS();$('sv').onclick();
  $('resSub').textContent='共 '+mmss(n)+'，已自動存入存摺';
- $('resScore').textContent=(pts>=0?'+':'−')+Math.abs(pts).toFixed(0);$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
+ $('resScore').textContent=(pts>=0?'+':'−')+fm(Math.abs(pts));$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
  $('resGood').textContent=gp.toFixed(0)+'%';$('resLoad').textContent='×'+ld.toFixed(1);$('resCva').textContent=cv.toFixed(0)+'°';
  const sdNo=sdA==null;$('resSd').textContent=sdNo?'未測量':Math.abs(sdA)<.5?'0%':(Math.abs(sdA).toFixed(1)+'%'+(sdA>0?' 右低':' 左低'));$('resSd').style.color=Math.abs(sdA)>=cfg().sdT?'var(--wn)':'';
  $('resMsg').textContent=(gp>=80?'很棒！這次大部分時間都維持良好坐姿，脊椎存款增加了。':gp>=50?'還不錯，但有一段時間頭往前傾。試著把螢幕調高、背靠椅背。':'這次頭前傾的時間偏多，頸椎負擔較大。建議到「健康提醒」看改善建議。')+(!sdNo&&Math.abs(sdA)>=cfg().sdT?' 另外這次'+(sdA>0?'右':'左')+'肩平均比較低（'+Math.abs(sdA).toFixed(1)+'%），注意書包背法和坐姿是否歪向一邊。':'');
@@ -624,9 +628,9 @@ try{if(!localStorage.getItem('spine-guide-off'))$('guide').hidden=false}catch(e)
 $('guideX').onclick=()=>{$('guide').hidden=true;try{localStorage.setItem('spine-guide-off','1')}catch(e){}};
 $('go').onclick=()=>{if(tm){finish();return}
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
- sess=[];over=0;$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
+ sessMpt=$('src').value==='sim'?mpt():1/60;sess=[];over=0;$('go').classList.add('on');tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
- const L=buckets().map(b=>({d,m:Math.max(1,Math.round(b.n*mpt())),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1)}));
+ const L=buckets(sessMpt<1?60:bsz()).map(b=>({d,m:+(b.n*sessMpt).toFixed(2),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1)}));
  sess=[];renderSess();addSegs(L);$('toast').textContent='已存入存摺，可到「我的存摺」查看。'};
 function assess(){const c=cfg(),A=days();
  const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
@@ -650,7 +654,7 @@ function assess(){const c=cfg(),A=days();
   const kg=(W.load*hw()).toFixed(1),lv=W.ratio>=.7?0:W.ratio>=.4?1:2;
   S.className='alert'+(lv===2?' hot':'');
   S.innerHTML=['<b>這週姿勢不錯。</b>','<b>這週姿勢普通，還有進步空間。</b>','<b>這週低頭的時間偏多。</b>'][lv]+
-   `<br>這 ${W.n} 天共記錄 ${W.T} 分鐘，平均每天低頭約 ${Math.round(W.perDay)} 分鐘，頸椎平均承受 ×${W.load.toFixed(1)} 倍頭重（約 ${kg} kg）。`+
+   `<br>這 ${W.n} 天共記錄 ${fm(W.T)} 分鐘，平均每天低頭約 ${Math.round(W.perDay)} 分鐘，頸椎平均承受 ×${W.load.toFixed(1)} 倍頭重（約 ${kg} kg）。`+
    (P?`良好坐姿比例${W.ratio>=P.ratio?'比上週多':'比上週少'} ${Math.abs(Math.round((W.ratio-P.ratio)*100))}%。`:'');
   if(W.load>=lim()||W.cva<c.thr)tips.push('<b>把螢幕抬高到眼睛的高度。</b>你平均的頭部前傾讓頸椎多承受約 '+((W.load-1)*hw()).toFixed(1)+' kg，看手機時把手機拿高，用電腦時把螢幕墊高。');
   if(W.perDay>=30)tips.push(`<b>每 30 分鐘抬頭休息一次。</b>你每天大約低頭 ${Math.round(W.perDay)} 分鐘，在「設定」把「連續超過幾秒才提醒」調短一點，提醒會更早出現。`);
@@ -746,7 +750,7 @@ async function load(){
 // 把「肩膀中點→耳朵中點」投影到身體的側面（矢狀面），算出與水平的夾角，等同從正側面看的 CVA 近似值。
 // 校正時把坐直的角度對齊到「站直時 CVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
 // 鏡頭結果即時帶到上方的「幾倍頭重」儀表、側面示意圖與 CVA 滑桿（不用按開始偵測也會動）
-const COL=c=>{const t=+$('thr').value||48;return c>=t?'#30d158':c>=t-8?'#ff9f0a':'#ff453a'};
+const COL=c=>{const t=+$('thr').value||48;return c>=t?'#30d158':loadOf(c)>=(+$('lim').value||2.4)?'#ff453a':'#ff9f0a'};
 let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
  if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
  const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||5,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：鏡頭太側面，這段不記錄':'肩高差 '+(Math.abs(r.sd)<.5?'0%':Math.abs(r.sd).toFixed(1)+'%'+(r.sd>0?'（右低）':'（左低）'));
