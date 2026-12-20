@@ -1,0 +1,15 @@
+{
+  "name": "脊椎健康存摺",
+  "short_name": "脊椎存摺",
+  "description": "用鏡頭偵測坐姿、估算頸椎負荷的脊椎健康紀錄",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f2f7",
+  "theme_color": "#f2f2f7",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
