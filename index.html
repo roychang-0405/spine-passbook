@@ -214,6 +214,17 @@ button:active{transform:scale(.95)}
 #camBadge b{display:block;font-size:32px;font-weight:800;letter-spacing:-.5px}
 #camBadge span{font-size:14px;font-weight:600;opacity:.92}
 @media(max-width:480px){#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
+#camBox{container-type:inline-size}
+#camCount{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;padding:3cqw;background:rgba(0,0,0,.35);color:#fff;text-align:center;pointer-events:none}
+#camCount[hidden]{display:none}
+#camCount .ring{width:30cqw;height:30cqw;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,rgba(0,0,0,.6) 86%,transparent 87%),conic-gradient(#30d158 var(--p,0%),rgba(255,255,255,.3) 0)}
+#camCount b{font-size:21cqw;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#camCount span{font-size:max(16px,4.4cqw);line-height:1.35;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#camCount.ok{background:rgba(20,110,50,.6)}
+#camCount.warn{background:rgba(0,0,0,.6)}
+#camCount.warn .ring,#camCount.ok .ring{width:auto;height:auto;background:none}
+#camCount.warn b{font-size:12cqw;color:#ffd60a}
+#camMsg{font-size:17px;line-height:1.5;font-weight:600;color:var(--ink)}
 input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 .sec .sw{margin-left:auto}
 .sw{position:relative;display:inline-block;width:51px;height:31px;flex:none;vertical-align:middle}
@@ -307,7 +318,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
   <div class="dur" id="camMode" role="group" aria-label="鏡頭位置" style="margin-top:0"><span>鏡頭位置</span><button data-m="front" aria-pressed="true">正面（內建鏡頭）</button><button data-m="side" aria-pressed="false">側面／斜角</button></div>
   <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px"><span style="flex:1">同時測量肩高差<small class="note" style="display:block" id="sdOnNote"></small></span><label class="sw"><input type="checkbox" id="sdOn" checked aria-label="同時測量肩高差"><span></span></label></div>
   <div id="camDevW" hidden style="margin-bottom:10px"><select id="camDev" aria-label="選擇鏡頭"></select></div>
-  <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="camBadge"></div></div>
+  <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="camBadge"></div><div id="camCount" aria-hidden="true" hidden><div class="ring"><b></b></div><span></span></div></div>
   <div id="camMsg" class="note" style="margin:8px 0"></div>
   <div id="camH" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
   <div id="camS" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
@@ -776,7 +787,17 @@ reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等
  on(){return run},
  read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||(mode==='side'&&!sdOk)||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
 const msg=t=>{$('camMsg').textContent=t;api.msg=t};
-function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[]}}
+function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[];calBuf.why=t}}
+// 校正倒數：直接用大字疊在鏡頭畫面上。偵測中斷時顯示原因，恢復後從 5 重新數
+const CAL_MS=5000;let calEnd=null;
+function endCal(ok,t){msg(t);calEnd={ok,t:ok?'校正完成':t,until:performance.now()+(ok?1500:4000)}}
+function calUI(){const C=$('camCount'),now=performance.now();if(calBuf)calEnd=null;else if(calEnd&&now>calEnd.until)calEnd=null;
+ const show=!!(calBuf||calEnd);C.hidden=!show;$('camBadge').hidden=show;if(!show)return;
+ const why=calBuf&&calBuf.why,el=calBuf?now-calBuf.t0:0;
+ C.className=calEnd?(calEnd.ok?'ok':'warn'):why?'warn':'';
+ C.querySelector('b').textContent=calEnd?(calEnd.ok?'✓':'!'):why?'!':Math.max(1,Math.ceil((CAL_MS-el)/1000));
+ C.querySelector('span').textContent=calEnd?calEnd.t:why?why:mode==='side'?'坐直、平視前方，保持不動':'坐直、平視螢幕，保持不動';
+ C.style.setProperty('--p',Math.min(100,el/CAL_MS*100)+'%')}
 let MP=null;
 async function load(){
  if(pose&&(face||mode==='side'))return;
@@ -827,10 +848,10 @@ function frameSide(W,H,t){
  sideHint(yaw);let sdv=null;if(sdOnV&&yaw<=70&&Math.min(vi(P[11]),vi(P[12]))>.3){const L3=Math.hypot(Q[11].x-Q[12].x,Q[11].y-Q[12].y,Q[11].z-Q[12].z);if(L3>.05)sdv=(Q[12].y-Q[11].y)/L3*100}
  sdBuf.push(sdv);if(sdBuf.length>5)sdBuf.shift();
  buf.push({a:raw,y:yaw});if(buf.length>15)buf.shift();if(buf.length<5)return;const cur=med(buf.slice(-5).map(x=>x.a)),cy=med(buf.map(x=>x.y));
- if(calBuf){calBuf.a.push({a:raw,y:yaw});const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
-  if(el>=5000){const A=calBuf.a;calBuf=null;const m0=med(A.map(x=>x.a));
-   if(A.length<30||med(A.map(x=>Math.abs(x.a-m0)))>3)msg('校正時晃動太多，請再按一次校正。');
-   else{cal={side:true,off:(+$('neu').value||53)-m0,yaw0:med(A.map(x=>x.y))};out=null;msg('校正完成（鏡頭角度約 '+cal.yaw0.toFixed(0)+'°），偵測中。'+(hState&&hState!=='ok'?'提醒：鏡頭高度不理想，數據可能偏小，建議調整後重新校正。':''))}}
+ if(calBuf){calBuf.a.push({a:raw,y:yaw});calBuf.why='';const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
+  if(el>=CAL_MS){const A=calBuf.a;calBuf=null;const m0=med(A.map(x=>x.a));
+   if(A.length<30||med(A.map(x=>Math.abs(x.a-m0)))>3)endCal(false,'校正時晃動太多，請再按一次校正。');
+   else{cal={side:true,off:(+$('neu').value||53)-m0,yaw0:med(A.map(x=>x.y))};out=null;endCal(true,'校正完成（鏡頭角度約 '+cal.yaw0.toFixed(0)+'°），偵測中。'+(hState&&hState!=='ok'?'提醒：鏡頭高度不理想，數據可能偏小，建議調整後重新校正。':''))}}
   return}
  if(!cal||!cal.side)return msg('請先按「校正」。');
  if(Math.abs(cy-cal.yaw0)>15)return bad('你和鏡頭的角度跟校正時差很多（現在約 '+cy.toFixed(0)+'°，校正時約 '+cal.yaw0.toFixed(0)+'°），請轉回來或重新校正。');
@@ -874,10 +895,10 @@ function frame(){
  const shs=buf.map(x=>x.sh),m=shs.reduce((p,x)=>p+x)/shs.length;
  if(Math.sqrt(shs.reduce((p,x)=>p+(x-m)**2,0)/shs.length)/m>.03)return bad('肩膀位置不穩定，請坐穩、不要晃動。');
  const B5=buf.slice(-5),cur={S:med(B5.map(x=>x.S)),sh:med(shs),ew:med(B5.map(x=>x.ew)),sd:med(B5.map(x=>x.sd))};
- if(calBuf){calBuf.a.push(cur);const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
-  if(el>=5000){const A=calBuf.a;calBuf=null;const S=A.map(x=>x.S),m0=med(S);
-   if(A.length<30||med(S.map(x=>Math.abs(x-m0)))/m0>.02)msg('校正時晃動太多，請再按一次校正。');
-   else{const f=(W/2)/Math.tan(FOV/2*RAD);cal={S0:m0,sh0:med(A.map(x=>x.sh)),Z0:Math.min(100,Math.max(35,f*EYE_CM/med(A.map(x=>x.ew))))};out=null;msg('校正完成，偵測中。')}}
+ if(calBuf){calBuf.a.push(cur);calBuf.why='';const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
+  if(el>=CAL_MS){const A=calBuf.a;calBuf=null;const S=A.map(x=>x.S),m0=med(S);
+   if(A.length<30||med(S.map(x=>Math.abs(x-m0)))/m0>.02)endCal(false,'校正時晃動太多，請再按一次校正。');
+   else{const f=(W/2)/Math.tan(FOV/2*RAD);cal={S0:m0,sh0:med(A.map(x=>x.sh)),Z0:Math.min(100,Math.max(35,f*EYE_CM/med(A.map(x=>x.ew))))};out=null;endCal(true,'校正完成，偵測中。')}}
   return}
  if(!cal||cal.side)return msg('請先按「校正」。');
  if(Math.abs(cur.sh/cal.sh0-1)>.15)return bad('肩寬和校正時差很多（換了衣服或移動了？），請重新校正。');
@@ -885,9 +906,9 @@ function frame(){
  const cv=Math.atan2(L_CM*Math.sin(th),L_CM*Math.cos(th)+dd)/RAD;
  out=out?{cva:out.cva*.5+cv*.5,sd:sdOnV?out.sd*.5+cur.sd*.5:0}:{cva:cv,sd:sdOnV?cur.sd:0};okAt=t;showLive(t);
  $('camSt').textContent='估計 CVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
-function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t)}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
+function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t);calUI()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on;if(!on)applyTest()}
-function stop(){run=false;$('camS').hidden=true;sState='';lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam'&&$('testOn').checked)$('src').value='sim'}
+function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;$('camS').hidden=true;sState='';lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam'&&$('testOn').checked)$('src').value='sim'}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;
