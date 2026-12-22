@@ -111,8 +111,6 @@ details[open] summary::after{transform:rotate(90deg)}
 #toast.hot{color:var(--bd);font-weight:700}
 .lnk{background:none;color:var(--ac);padding:6px 0;font-size:15px}
 .lnk::after{content:" ›"}
-#monC .dur{margin:0}
-#monC .dur span{color:var(--mu)}
 .mon{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
 .mon .mh{flex-basis:100%;font-size:13px;color:var(--mu)}
 .dev{flex:1;background:var(--sf2);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mu)}
@@ -123,7 +121,7 @@ details[open] summary::after{transform:rotate(90deg)}
 #wrist.buzz{border-color:var(--bd)}
 @media(prefers-reduced-motion:no-preference){#wrist.buzz{animation:bz .15s linear 4}}
 @keyframes bz{50%{transform:translateX(3px)}}
-#monC[data-s=idle] :is(#monClk,.mon,#prog),#monC[data-s=done] :is(#monClk,.mon,#prog),#monC[data-s=run] .dur,#monC[data-s=pause] .dur,#monC.free #prog{display:none}
+#monC:is([data-s=idle],[data-s=done]) :is(#monClk,.mon){display:none}
 #ssum:not(:empty){margin-top:12px}
 /* 數字方塊 */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -205,9 +203,9 @@ button:active{transform:scale(.95)}
  .foot{margin-top:8px}
  #monC{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 230px;align-items:center;gap:10px 24px;margin-bottom:20px}
  .mst{grid-area:1/1}.mtx{grid-area:2/1}
- #monC .dur,.mon{grid-area:1/2/3/3}
+ .mon{grid-area:1/2/3/3}
+ #monC:is([data-s=idle],[data-s=done]) :is(.mst,.mtx){grid-column:1/3}
  #go{grid-area:1/3/3/4}
- #prog{grid-area:3/1/4/4}
 }
 @media(min-width:960px) and (min-height:760px){#monC{position:sticky;top:12px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.08)}}
 @media(min-width:960px) and (max-width:1100px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}}
@@ -220,8 +218,6 @@ button:active{transform:scale(.95)}
 .dur span{font-size:14px;color:#8e8e93;margin-right:4px}
 .dur button{flex:1;padding:9px 0;border-radius:12px;background:#f2f2f7;color:var(--ink);font-size:15px;font-weight:600}
 .dur button[aria-pressed="true"]{background:var(--ac);color:#fff}
-#prog{height:6px;border-radius:3px;background:#e5e5ea;overflow:hidden}
-#prog i{display:block;height:100%;width:0;background:var(--mc);transition:width 1s linear}
 /* 偵測結果通知：仿 Mac 通知橫幅，不擋住頁面，留到使用者關閉為止 */
 #resD{position:fixed;z-index:30;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:350px;margin:0 auto;border-radius:18px;background:rgba(248,248,250,.97);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 8px 28px rgba(0,0,0,.18)}
 #resD[hidden]{display:none}
@@ -292,10 +288,8 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 <div role="tabpanel" id="p-now" aria-labelledby="t-now">
  <h1 class="lt">即時偵測</h1>
  <section class="card" id="monC" data-s="idle" aria-label="偵測控制">
-  <div class="mst"><i class="mdot" aria-hidden="true"></i><div><h2 id="monT">準備開始</h2><div id="monClk"><b id="monTime">0:00</b><span id="monTl">剩餘時間</span></div></div></div>
+  <div class="mst"><i class="mdot" aria-hidden="true"></i><div><h2 id="monT">準備開始</h2><div id="monClk"><b id="monTime">0:00</b><span>已偵測</span></div></div></div>
   <div class="mtx"><div id="toast" role="status" aria-live="polite"></div><button id="monGo" class="lnk" hidden></button></div>
-  <div id="prog"><i></i></div>
-  <div class="dur" id="durPick" role="group" aria-label="偵測時間"><span>要測多久？</span><button data-s="30" aria-pressed="false">30 秒</button><button data-s="60" aria-pressed="true">1 分</button><button data-s="180" aria-pressed="false">3 分</button><button data-s="0" aria-pressed="false">不限</button></div>
   <div class="mon" role="group" aria-label="提醒裝置（模擬）"><span class="mh">頭太低時會提醒你（模擬）</span>
    <div class="dev"><div id="lamp" aria-hidden="true"></div><span>檯燈<b id="lampT">未亮</b></span></div>
    <div class="dev"><div id="wrist" aria-hidden="true"></div><span>手環<b id="wristT">未震動</b></span></div>
@@ -307,8 +301,8 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
   <button class="x" id="guideX" aria-label="關閉說明">✕</button>
   <div class="ch">怎麼使用？三步驟就完成</div>
   <ol>
-   <li><b>1</b>選擇偵測時間，按「開始偵測」</li>
-   <li><b>2</b>時間到會自動結束，並把結果存入存摺</li>
+   <li><b>1</b>按「開始偵測」，坐著做自己的事</li>
+   <li><b>2</b>想停的時候按「結束偵測」，結果會自動存入存摺</li>
    <li><b>3</b>看結果分數，再到「我的存摺」「健康提醒」看紀錄與建議</li>
   </ol>
  </section>
@@ -680,7 +674,7 @@ function tick(){let c=+$('cva').value,s=+$('sd').value;
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
  live();sess.push({cva:c,sd:s});monUI('run','偵測中');const k=loadOf(c);over=k>=lim()?over+1:0;
  alertOut(k,over>=(+$('hold').value||1));renderSess();progUI()}
-let dur=60;const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 // 偵測控制卡：所有狀態都由 monUI 切換，避免同時出現互相矛盾的訊息
 const camOn=()=>!!(window.spineCam&&window.spineCam.on());
 const toCam=['前往開啟鏡頭',()=>{$('camC').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('camOn').focus({preventScroll:true})}],
@@ -688,21 +682,16 @@ const toCam=['前往開啟鏡頭',()=>{$('camC').scrollIntoView({block:'center',
 function monUI(s,title,text,link){const put=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
  $('monC').dataset.s=s;put('monT',title);if(text!=null)put('toast',text);
  $('monGo').hidden=!link;if(link){put('monGo',link[0]);$('monGo').onclick=link[1]}
- $('go').classList.toggle('on',!!tm);if(!tm)put('go',s==='done'?'再測一次':'開始偵測')}
+ $('go').classList.toggle('on',!!tm);put('go',tm?'結束偵測':'開始偵測')}
 // 未開始時，依資料來源與鏡頭狀態說明下一步；鏡頭狀態改變時也會呼叫
-function monIdle(force){if(tm||(!force&&$('monC').dataset.s!=='idle'))return;const src=$('src').value,end='按「開始偵測」，時間到會自動結束並存入存摺。';
+function monIdle(force){if(tm||(!force&&$('monC').dataset.s!=='idle'))return;const src=$('src').value,end='按「開始偵測」，想停的時候按「結束偵測」，結果會自動存入存摺。';
  if(src==='sim')return monUI('idle','準備開始','目前是示範用的虛擬資料。想測自己的坐姿，請先開啟鏡頭。',toCam);
  if(src==='man')return monUI('idle','準備開始','目前用手動滑桿模擬角度。'+end);
  if(!camOn())return monUI('idle','先開啟鏡頭','開啟鏡頭並校正後，就可以開始偵測。',toCam);
  if(!window.spineCam.read())return monUI('idle','鏡頭準備中',window.spineCam.msg);
  monUI('idle','準備好了',end)}
 $('src').addEventListener('change',()=>monIdle());
-const DUR=[...document.querySelectorAll('#durPick button')];
-DUR.forEach(b=>b.onclick=()=>{if(tm)return;dur=+b.dataset.s;DUR.forEach(x=>x.setAttribute('aria-pressed',x===b));monIdle(true)});
-function progUI(){const n=sess.length;$('prog').firstElementChild.style.width=dur?Math.min(100,100*n/dur)+'%':'0';$('monC').classList.toggle('free',!dur);
- $('monTime').textContent=mmss(dur?Math.max(0,dur-n):n);$('monTl').textContent=dur?'剩餘時間':'已偵測';
- if(tm)$('go').textContent=n?'結束並存入存摺':'取消偵測';
- if(tm&&dur&&n>=dur)finish()}
+function progUI(){$('monTime').textContent=mmss(sess.length)}
 function stopS(){clearInterval(tm);tm=null;alertOut(0,false);monIdle(true)}
 function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=sessMpt,cv=sess.reduce((p,x)=>p+x.cva,0)/n,
  g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=g*m-sess.reduce((p,x)=>p+(loadOf(x.cva)-1)*m,0),gp=100*g/n,sdM=sess.filter(x=>x.sd!=null),sdA=sdM.length?sdM.reduce((p,x)=>p+x.sd,0)/sdM.length:null;
