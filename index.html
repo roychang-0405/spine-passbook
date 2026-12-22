@@ -381,7 +381,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  </div><div class="col">
  <section class="card"><div class="ch">每日明細<em>點數＝分鐘</em></div><div id="tbl"></div></section>
  </div></div>
- <p class="foot">存入＝eCVA 48° 以上的分鐘；支出＝eCVA 低於 48° 的分鐘；淨額＝存入 − 支出。1 分鐘＝1 點，點數只記錄時間，不代表身體受傷的程度。</p>
+ <p class="foot">存入＝良好坐姿的分鐘；支出＝頭部前傾的分鐘；淨額＝存入 − 支出。良好坐姿是指 eCVA 比自己坐正時低不到 5°；如果坐正的角度是貼貼紙實測的，改看 eCVA 有沒有到 50°。1 分鐘＝1 點，點數只記錄時間，不代表身體受傷的程度。</p>
 </div>
 
 <!-- 健康提醒 -->
@@ -413,10 +413,10 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  <h2 class="sec">提醒方式</h2>
  <section class="card">
   <div class="row">
-   <div><label style="margin-top:0">eCVA 低於幾度要提醒</label><input id="lim" type="number" min="20" max="60" step="0.5" value="45"></div>
-   <div><label style="margin-top:0">持續幾秒才提醒</label><input id="hold" type="number" min="1" value="4"></div>
+   <div><label style="margin-top:0">比坐正時低幾度要提醒</label><input id="drop" type="number" min="1" max="30" step="0.5" value="5"></div>
+   <div><label style="margin-top:0">持續幾分鐘才提醒</label><input id="hold" type="number" min="0.1" step="0.1" value="5"></div>
   </div>
-  <p class="note" style="margin:8px 0 0">45°：Titcomb 等人（2024）把 CVA 小於 45° 列為嚴重頭部前傾，網頁用 eCVA 對照這個數值。4 秒：ISO 11226 把維持超過 4 秒的姿勢定義為靜態姿勢。</p>
+  <p class="note" style="margin:8px 0 0"><b>5°（暫定）：</b>參考 Gallego-Izquierdo 等人（2020），側面照片量 CVA 的最小可偵測變化約 5°。這是量測誤差的範圍，不是論文訂的提醒標準，之後會依我們自己的重複量測結果調整。<b>5 分鐘：</b>團隊自訂，沒有文獻。</p>
   <div class="toggles" style="margin-top:8px">
    <label class="chk"><input type="checkbox" id="mS" checked> 聲音</label>
    <label class="chk"><input type="checkbox" id="mLt" checked> 燈光</label>
@@ -431,6 +431,8 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
   <label style="margin-top:0">標準 eCVA 角度（度）</label>
   <input id="stdCva" type="number" min="40" max="65" step="0.5" value="53" style="margin-top:6px">
   <p class="note" style="margin:6px 0 0">開鏡頭後坐直按「校正」5 秒，系統會把你坐直的樣子對齊到這個角度。最準的做法是請人從側面拍照，量出你坐直時的 CVA（實際量測值）再填進來；沒有量過就用 53°（van Niekerk 等人 2008 量 15～16 歲高中生坐直時，平均 52.7°；每個人差很多，標準差 11.2°）。改了角度之後要重新校正。</p>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="stk"> 這個角度是貼貼紙實測的</label>
+  <p class="note" style="margin:6px 0 0">貼紙要貼在耳屏和 C7。勾選後才會用 50° 和 45.5° 分成良好、注意、過低；沒勾選時，只看和自己坐正時差幾度。</p>
   <details><summary>正面模式的實測距離（選填）</summary>
    <div class="row">
     <div><label>臉到鏡頭（cm）</label><input id="mZ" type="number" min="20" max="150" step="0.5" placeholder="用尺量"></div>
@@ -484,11 +486,12 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
   <details><summary>門檻設定</summary>
    <div class="cfg">
-    <div><label>良好 eCVA ≥（度）</label><input id="thr" type="number" value="48"></div>
+    <div><label>良好 eCVA ≥（度）</label><input id="thr" type="number" value="50"></div>
+    <div><label>過低 eCVA ＜（度）</label><input id="low" type="number" step="0.5" value="45.5"></div>
     <div><label>站直時 eCVA 參考（度）</label><input id="neu" type="number" value="53"></div>
     <div><label>肩線傾斜門檻（度）</label><input id="sdT" type="number" step="0.1" value="3"></div>
    </div>
-   <p class="note">48°：Szczygieł 等人（2022），9～15 歲學生，站姿。53°：van Niekerk 等人（2008），高中生坐直時平均 52.7°。肩線 3°：Matamalas 等人，肩高角小於 3° 視為平衡。</p>
+   <p class="note">50° 和 45.5° 只在有貼貼紙實測時使用。50°：Ruivo 等人（2014），15～17 歲學生，站姿。45.5°（暫定）：Mostafaee 等人（2024），20～50 歲成人。53°：van Niekerk 等人（2008），高中生坐直時平均 52.7°。肩線 3°：Matamalas 等人，肩高角小於 3° 視為平衡。</p>
   </details>
 
   <details><summary>匯入／匯出 JSON</summary>
@@ -500,7 +503,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
 </div>
  <h2 class="sec">關於計算方式</h2>
- <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防用的姿勢紀錄原型，不是診斷。<br><br><b>CVA 和 eCVA：</b>CVA（顱椎角）是從側面用耳屏和 C7 量出來的角度，論文用的都是 CVA。eCVA（estimated CVA）是這個網頁用鏡頭估計的 CVA。下面的切點和公式來自論文的 CVA，網頁用 eCVA 代入，兩者的誤差還沒有量過。<br><br><b>姿勢分級：</b>eCVA 48° 以上為良好（Szczygieł 等人 2022，9～15 歲學生的站姿切點）；低於 45° 為過低（Titcomb 等人 2024，嚴重頭部前傾）；中間為注意。這些切點都是站著量的，用在坐姿是目前的限制。可以對照的是 van Niekerk 等人（2008）量 15～16 歲高中生的坐姿：平常坐平均 47.7°，坐直平均 52.7°。<br><br><b>頸後肌肉用力：</b>依 Chen 與 Li（2026，<i>Scientific Reports</i>）40 位年輕成人的坐姿實驗，CVA 每減少 1°，頸豎脊肌活動增加 0.121 %MVC（最大用力的百分比）。公式：肌肉活動 = 13.0 − 0.121 × CVA；網頁把 eCVA 代入公式，倍數 = 目前的肌肉活動 ÷ 坐直時的肌肉活動。斜率 0.121 是論文公布的數值，截距 13.0 是從論文的圖 6 讀出來的。這是群體平均的估計，不是你的實測值，也不是頸椎承受的重量。<br><br><b>提醒：</b>eCVA 低於 45° 並維持 4 秒才提醒。ISO 11226 把維持超過 4 秒的姿勢定義為靜態姿勢。<br><br><b>肩膀高低：</b>肩線傾斜角 = arcsin(兩肩高度差 ÷ 兩肩距離)，用最近 7 天依時間加權的平均。小於 3° 視為平衡（Matamalas 等人，研究對象是側彎患者）。<br><br><b>有文獻參考、但不是直接規定的部分：</b><br>・7 天平均：兒少久坐研究建議至少量 6 天，或約 6～11 天，才能代表平常的狀況（PMC4219709、Barreira 等人 2015）。這些研究量的是久坐時間，不是肩膀高低。<br>・前傾滿 30 分鐘顯示休息建議：Kim 與 Koo（2016）發現頭部前傾的成人連續用手機 30 分鐘後，頸部和肩膀肌肉出現疲勞。我們用的是一天的累計時間，不是連續時間。<br>・良好坐姿有沒有超過一半：Estrada 等人（2023）用占較多秒數的姿勢代表一段 10 秒影片，我們把同樣的多數原則用在整段時間。一半不是健康標準。<br>・校正 5 秒：Titcomb 等人（2024）請受試者維持姿勢 5 秒後才拍照量 CVA。<br><br><b>由團隊設計的部分：</b>存摺「1 分鐘＝1 點」只是把分鐘數換個名稱，沒有健康上的換算意義。鏡頭角度、高度提示範圍與晃動限制是操作設定，不是醫學標準。<br><br><b>還是假設的部分：</b>沒有填實測值時，坐直的 eCVA 用 53°，鏡頭視角用 70.42°（Logitech C920 規格），耳屏到 C7 用 10.8 cm（成人 C7 到後腦突起的平均長度，只是近似）。eCVA 還沒有和人工量測的 CVA 比對過，誤差未知。<br><br>鏡頭偵測使用 Google MediaPipe 的臉部與姿勢模型，鏡頭從正面拍攝。先坐直校正 5 秒，記下當時「兩眼外角距離 ÷ 肩寬」的比例；之後頭往前伸時，臉會更靠近鏡頭、看起來變大，比例就會上升，依此推算頭前伸的公分數，再用三角函數換算成 eCVA。這些數值都是估計值，換位置或移動鏡頭後要重新校正。<br><br>側面／斜角模式只用姿勢模型的 3D 骨架：先由兩肩的前後深度差算出身體相對鏡頭轉了幾度（0° 為正面、90° 為正側面），再把「肩膀中點→耳朵中點」投影到身體的側面，算出與水平線的夾角。所以鏡頭不必放在正側面，斜前方 25°～90° 都可以。這比較接近臨床量 CVA 的方式（以肩膀代替 C7，屬近似值）。校正時會把你坐直的角度對齊到「站直時 eCVA 參考」，並記下鏡頭角度；之後角度相差超過 15° 會提醒重新校正。按「校正」時，系統也會依你的角度自動選擇正面或側面／斜角模式。肩高差用 3D 骨架兩肩的上下差除以兩肩距離計算，鏡頭角度在 70° 以內才量得到（太側面時遠側肩膀會被擋住）；量不到的時段不記錄。</section>
+ <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防用的姿勢紀錄原型，不是診斷。<br><br><b>CVA 和 eCVA：</b>CVA（顱椎角）是從側面用耳屏和 C7 量出來的角度，論文用的都是 CVA。eCVA（estimated CVA）是這個網頁用鏡頭估計的 CVA。下面的切點和公式來自論文的 CVA，網頁用 eCVA 代入，兩者的誤差還沒有量過。<br><br><b>良好坐姿：</b>沒有貼貼紙實測時，只看和自己坐正時的差距：eCVA 低不到 5° 算良好坐姿，低 5° 以上算頭部前傾，不做分級。「坐正」是你按校正時的姿勢；沒有實測時，這個姿勢的角度假設為 53°，所以分界大約是 48°。<br><br><b>三級分級（只在貼貼紙實測時使用）：</b>50° 以上為良好（Ruivo 等人 2014，15～17 歲學生）；45.5° 到未滿 50° 為注意，介於兩個切點之間；低於 45.5° 為過低（Mostafaee 等人 2024，20～50 歲成人，<b>暫定</b>）。Ruivo 的 50° 是站著量的，用在坐姿是目前的限制。可以對照的是 van Niekerk 等人（2008）量 15～16 歲高中生的坐姿：平常坐平均 47.7°，坐直平均 52.7°。每筆紀錄依當時有沒有實測來判斷。<br><br><b>頸後肌肉用力：</b>依 Chen 與 Li（2026，<i>Scientific Reports</i>）40 位年輕成人的坐姿實驗，CVA 每減少 1°，頸豎脊肌活動增加 0.121 %MVC（最大用力的百分比）。公式：肌肉活動 = 13.0 − 0.121 × CVA；網頁把 eCVA 代入公式，倍數 = 目前的肌肉活動 ÷ 坐直時的肌肉活動。斜率 0.121 是論文公布的數值，截距 13.0 是從論文的圖 6 讀出來的。這是群體平均的估計，不是你的實測值，也不是頸椎承受的重量。<br><br><b>提醒：</b>eCVA 比自己坐正時下降 5°，並持續 5 分鐘才提醒。5° 是<b>暫定</b>，參考 Gallego-Izquierdo 等人（2020）側面照片的最小可偵測變化約 5°；它代表量測誤差的範圍，不是論文訂的提醒標準。Ruivo 等人（2014）同一位評估者重複量測的範圍達 9.81°，所以 5° 可能只是正常誤差，要等我們自己的重複量測實驗後再調整。5 分鐘是<b>團隊自訂</b>，沒有文獻。鏡頭短暫看不清楚（10 秒內）時計時會暫停，超過 10 秒就重新計時，這也是團隊自訂。<br><br><b>肩膀高低：</b>肩線傾斜角 = arcsin(兩肩高度差 ÷ 兩肩距離)，用最近 7 天依時間加權的平均。小於 3° 視為平衡（Matamalas 等人，研究對象是側彎患者）。<br><br><b>有文獻參考、但不是直接規定的部分：</b><br>・7 天平均：兒少久坐研究建議至少量 6 天，或約 6～11 天，才能代表平常的狀況（PMC4219709、Barreira 等人 2015）。這些研究量的是久坐時間，不是肩膀高低。<br>・前傾滿 30 分鐘顯示休息建議：Kim 與 Koo（2016）發現頭部前傾的成人連續用手機 30 分鐘後，頸部和肩膀肌肉出現疲勞。我們用的是一天的累計時間，不是連續時間。<br>・良好坐姿有沒有超過一半：Estrada 等人（2023）用占較多秒數的姿勢代表一段 10 秒影片，我們把同樣的多數原則用在整段時間。一半不是健康標準。<br>・校正 5 秒：Titcomb 等人（2024）請受試者維持姿勢 5 秒後才拍照量 CVA。<br><br><b>由團隊設計的部分：</b>存摺「1 分鐘＝1 點」只是把分鐘數換個名稱，沒有健康上的換算意義。鏡頭角度、高度提示範圍與晃動限制是操作設定，不是醫學標準。<br><br><b>還是假設的部分：</b>沒有填實測值時，坐直的 eCVA 用 53°，鏡頭視角用 70.42°（Logitech C920 規格），耳屏到 C7 用 10.8 cm（成人 C7 到後腦突起的平均長度，只是近似）。eCVA 還沒有和人工量測的 CVA 比對過，誤差未知。<br><br>鏡頭偵測使用 Google MediaPipe 的臉部與姿勢模型，鏡頭從正面拍攝。先坐直校正 5 秒，記下當時「兩眼外角距離 ÷ 肩寬」的比例；之後頭往前伸時，臉會更靠近鏡頭、看起來變大，比例就會上升，依此推算頭前伸的公分數，再用三角函數換算成 eCVA。這些數值都是估計值，換位置或移動鏡頭後要重新校正。<br><br>側面／斜角模式只用姿勢模型的 3D 骨架：先由兩肩的前後深度差算出身體相對鏡頭轉了幾度（0° 為正面、90° 為正側面），再把「肩膀中點→耳朵中點」投影到身體的側面，算出與水平線的夾角。所以鏡頭不必放在正側面，斜前方 25°～90° 都可以。這比較接近臨床量 CVA 的方式（以肩膀代替 C7，屬近似值）。校正時會把你坐直的角度對齊到「站直時 eCVA 參考」，並記下鏡頭角度；之後角度相差超過 15° 會提醒重新校正。按「校正」時，系統也會依你的角度自動選擇正面或側面／斜角模式。肩高差用 3D 骨架兩肩的上下差除以兩肩距離計算，鏡頭角度在 70° 以內才量得到（太側面時遠側肩膀會被擋住）；量不到的時段不記錄。</section>
 </div>
 </main>
 <script>
@@ -519,15 +522,22 @@ let segs=[];
 const KEY='spine-passbook-v1';
 try{const r=localStorage.getItem(KEY);if(r)segs=JSON.parse(r)||[]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(segs))}catch(e){}};
-const cfg=()=>({thr:+$('thr').value,neu:+$('neu').value,sdT:+$('sdT').value});
+const cfg=()=>({thr:+$('thr').value||50,low:+$('low').value||45.5,neu:+$('neu').value||53,drop:+$('drop').value||5,sdT:+$('sdT').value});
+const stk=()=>$('stk').checked; // 坐正的角度是不是貼貼紙實測的
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 // 頸後肌肉用力是坐直時的幾倍
-const loadOf=cva=>Math.max(1,ces(cva)/ces(cfg().neu));
+const loadOf=(cva,b)=>Math.max(1,ces(cva)/ces(b||cfg().neu));
 // 肩高差存成「兩肩高度差 ÷ 兩肩距離」的百分比，顯示與判斷時換成肩線傾斜角（度）
 const sdDeg=p=>Math.asin(Math.max(-1,Math.min(1,p/100)))*180/Math.PI;
-// 狀態判斷只有一個標準：eCVA ≥ 良好門檻＝良好；eCVA < 提醒角度＝過低（紅色，也會觸發提醒）；中間＝注意
-const lim=()=>Math.min(cfg().thr,+$('lim').value||45);
-function status(c){const t=cfg().thr;return c>=t?['良好','var(--tl)']:c<lim()?['過低','var(--bd)']:['注意','var(--wn)']}
+// 提醒線：比自己坐正時低 drop 度（含）。所有情況的提醒都用這條線
+const al=()=>cfg().neu-cfg().drop;
+// 良好坐姿：貼貼紙實測過→eCVA ≥ 50°；沒有→比坐正時低不到 5°。b＝當時坐正的角度，k＝當時有沒有實測
+const isGood=(c,b,k)=>k?c>=cfg().thr:c>(b||cfg().neu)-cfg().drop;
+const good1=c=>isGood(c,0,stk()),goodRec=s=>isGood(s.cva,s.b,s.k);
+// 目前設定下的良好分界，畫圖用
+const line=()=>stk()?cfg().thr:al();
+function status(c){if(stk())return c>=cfg().thr?['良好','var(--tl)']:c<cfg().low?['過低','var(--bd)']:['注意','var(--wn)'];
+ return good1(c)?['接近坐正','var(--tl)']:['頭部前傾','var(--wn)']}
 // 分鐘、點數的顯示：小於 10 顯示到小數一位
 const fm=x=>Math.abs(x)<10?(Math.round(x*10)/10).toString():Math.round(x).toString();
 function live(){
@@ -538,7 +548,7 @@ function live(){
  $('ear').setAttribute('cx',ex);$('ear').setAttribute('cy',ey);
  $('arc').setAttribute('d',`M 100 190 A 40 40 0 0 0 ${60+40*Math.cos(r)} ${190-40*Math.sin(r)}`);
  $('cvat').textContent=c.toFixed(0)+'°';
- const df=cfg().neu-c;$('kg').textContent=k.toFixed(2);$('kgEst').textContent='依 eCVA 推估的群體平均值，坐直時＝×1';$('st').textContent=t+(df>=.5?'・比坐直低 '+df.toFixed(0)+'°':'');
+ const df=cfg().neu-c;$('kg').textContent=k.toFixed(2);$('kgEst').textContent='依 eCVA 推估的群體平均值，坐直時＝×1';$('st').textContent=t+(df>=.5?'・比坐正低 '+df.toFixed(0)+'°':'');
  $('out').style.setProperty('--c',col);$('ring').setAttribute('stroke-dasharray',(Math.max(.03,Math.min(1,(k-1)/(loadOf(20)-1)))*395.8).toFixed(1)+' 527.8');$('cvaV').textContent=c.toFixed(1)+'°';
  $('sdV').textContent=(s>0?'右低 ':s<0?'左低 ':'')+Math.abs(sdDeg(s)).toFixed(1)+'°';
 }
@@ -548,9 +558,9 @@ function sdWeek(){const d=new Date();d.setDate(d.getDate()-6);const a=vis().filt
  return T?{deg:sdDeg(a.reduce((p,s)=>p+s.m*s.sd,0)/T)}:null}
 function days(){const m={};vis().forEach(s=>(m[s.d]=m[s.d]||[]).push(s));
  return Object.keys(m).sort().map(d=>{const a=m[d],T=a.reduce((p,s)=>p+s.m,0),w=f=>a.reduce((p,s)=>p+s.m*f(s),0)/T;
-  const good=a.filter(s=>s.cva>=cfg().thr).reduce((p,s)=>p+s.m,0),exp=T-good;
+  const good=a.filter(goodRec).reduce((p,s)=>p+s.m,0),exp=T-good;
   const sm=a.filter(s=>s.sd!=null),sT=sm.reduce((p,s)=>p+s.m,0);
-  return{d,T,cva:w(s=>s.cva),sd:sT?sm.reduce((p,s)=>p+s.m*s.sd,0)/sT:null,load:w(s=>loadOf(s.cva)),good,exp,net:good-exp}})}
+  return{d,T,cva:w(s=>s.cva),sd:sT?sm.reduce((p,s)=>p+s.m*s.sd,0)/sT:null,load:w(s=>loadOf(s.cva,s.b)),good,exp,net:good-exp}})}
 function chart(el,v,o){const W=420,H=170,L=34,B=22,n=Math.max(v.length,1),bw=(W-L-8)/n;
  const y=x=>H-B-(x-o.min)/(o.max-o.min)*(H-B-8);let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.label}">`;
  [o.min,(o.min+o.max)/2,o.max].forEach(t=>s+=`<line x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#e5e5ea"/><text x="2" y="${y(t)+4}">${t}</text>`);
@@ -576,7 +586,7 @@ function render(){try{tdUI()}catch(e){}
   `<div class="t">eCVA ${r.cva.toFixed(1)}°・用力 ×${r.load.toFixed(2)}・${r.sd==null?'肩高差未測量':(r.sd>0?'右肩低 ':r.sd<0?'左肩低 ':'肩高差 ')+Math.abs(sdDeg(r.sd)).toFixed(1)+'°'}</div></div>`+
   `<div class="dn2 ${r.net>=0?'pos':'neg'}">${r.net>=0?'+':'−'}${fm(Math.abs(r.net))}<small>+${fm(r.good)} / −${fm(r.exp)}</small></div></div>`}).join('')
   :'<div class="empty">還沒有紀錄。<br>到「即時偵測」偵測一次，或在「設定」產生虛擬資料。</div>';
- chart($('c1'),L.map(r=>({d:r.d,v:r.cva,c:status(r.cva)[1]})),{min:20,max:70,lines:[c.thr],label:'每日平均顱椎角'});
+ chart($('c1'),L.map(r=>({d:r.d,v:r.cva,c:status(r.cva)[1]})),{min:20,max:70,lines:[line()],label:'每日平均顱椎角'});
  const DS=D.filter(r=>r.sd!=null);chart($('c2'),DS.slice(-7).map(r=>({d:r.d,v:sdDeg(r.sd),c:Math.abs(sdDeg(r.sd))>=c.sdT?'var(--bd)':'var(--tl)'})),{min:-9,max:9,lines:[c.sdT,-c.sdT],line:1,label:'每日肩高差'});
  const w=sdWeek(),a=$('alert'),hot=!!w&&Math.abs(w.deg)>=c.sdT;a.className='alert'+(hot?' hot':'');
  a.innerHTML=!w?'最近 7 天沒有肩高差的紀錄。':hot?`<b>最近 7 天平均${w.deg>0?'右':'左'}肩較低，肩線傾斜約 ${Math.abs(w.deg).toFixed(1)}°。</b><br>超過 ${c.sdT}° 的平衡範圍。這不能判斷側彎，想確認可以請學校護理師做前彎測驗。`
@@ -595,7 +605,9 @@ $('imp').onclick=()=>{try{const a=JSON.parse($('json').value);
  if(!Array.isArray(a)||a.some(s=>!s.d||!(s.m>0)||isNaN(s.cva)||(s.sd!=null&&isNaN(s.sd))))throw 0;addSegs(a.map(clean));$('json').value=''}
  catch(e){$('json').value='格式不符，請用 [{"d":"2026-12-15","m":30,"cva":45,"sd":2.1}] 的格式。'}};
 ['cva','sd'].forEach(i=>$(i).oninput=live);
-['thr','neu','sdT','lim'].forEach(i=>$(i).onchange=render);
+['thr','low','neu','sdT','drop'].forEach(i=>$(i).onchange=()=>{render();renderSess()});
+try{$('stk').checked=localStorage.getItem('spine-stk')==='1'}catch(e){}
+$('stk').onchange=()=>{try{localStorage.setItem('spine-stk',stk()?'1':'0')}catch(e){}render();renderSess()};
 // 標準 eCVA 角度＝「站直時 eCVA 參考」，兩個欄位同步
 try{const n=localStorage.getItem('spine-std-cva');if(n)$('neu').value=n}catch(e){}
 $('stdCva').value=$('neu').value;
@@ -613,46 +625,49 @@ try{if(localStorage.getItem('spine-td-on')==='0')$('tdOn').checked=false}catch(e
 $('tdOn').onchange=()=>{try{localStorage.setItem('spine-td-on',tdOn()?'1':'0')}catch(e){}render()};
 $('tdClr').onclick=()=>clearSegs(s=>s.t);
 $('neu').addEventListener('change',()=>{$('stdCva').value=$('neu').value;try{localStorage.setItem('spine-std-cva',$('neu').value)}catch(e){}});
-let sessT=false,sessMpt=1,sess=[],tm=null,over=0,ac=null;
+let sessT=false,sessMpt=1,sess=[],tm=null,over=0,lost=0,ac=null;
 const mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('bsz').value)||10);
-function buckets(sz){sz=sz||bsz();const b=[];for(let i=0;i<sess.length;i+=sz){const a=sess.slice(i,i+sz);if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>x.cva>=cfg().thr).length/n})}return b}
-// 本次姿勢變化：一張 eCVA 折線圖（背景分成良好／注意／過低三個區），下面一條時間比例長條
-function renderSess(){const t=cfg().thr,rc=Math.max(20,lim()),n=sess.length;
+function buckets(sz){sz=sz||bsz();const b=[];for(let i=0;i<sess.length;i+=sz){const a=sess.slice(i,i+sz);if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>good1(x.cva)).length/n})}return b}
+// 本次姿勢變化：一張 eCVA 折線圖（背景分成良好／注意／過低，沒有實測時只分坐正／前傾），下面一條時間比例長條
+function renderSess(){const t=line(),k3=stk(),rc=k3?cfg().low:20,n=sess.length;
  if(!n){$('ssum').textContent='';$('sessT').textContent='';
-  $('s1').innerHTML='<div class="sempty"><svg width="120" height="44" viewBox="0 0 120 44" fill="none"><rect x="1" y="1" width="118" height="14" rx="3" fill="#e8f6ec"/><rect x="1" y="15" width="118" height="14" fill="#fff4e5"/><rect x="1" y="29" width="118" height="14" rx="3" fill="#ffebee"/><polyline points="6,10 30,12 52,20 74,18 96,30 114,26" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>按「開始偵測」後，這裡會即時畫出你的頸椎角度變化。<br>線在<b style="color:var(--tl)">綠色區</b>代表姿勢良好，掉到<b style="color:var(--bd)">紅色區</b>代表頭太往前。</div>';$('s2').innerHTML='';return}
+  $('s1').innerHTML='<div class="sempty"><svg width="120" height="44" viewBox="0 0 120 44" fill="none"><rect x="1" y="1" width="118" height="14" rx="3" fill="#e8f6ec"/><rect x="1" y="15" width="118" height="14" fill="#fff4e5"/><rect x="1" y="29" width="118" height="14" rx="3" fill="#ffebee"/><polyline points="6,10 30,12 52,20 74,18 96,30 114,26" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>按「開始偵測」後，這裡會即時畫出你的頸椎角度變化。<br>線在<b style="color:var(--tl)">綠色區</b>代表良好坐姿，掉到綠色區下面代表頭往前。</div>';$('s2').innerHTML='';return}
  const W=Math.round(Math.max(300,Math.min(700,($('s1').clientWidth||600)))),H=W<480?190:210,L=34,Rr=52,T=8,B=24,X=i=>L+(n<2?0:(W-L-Rr)*i/(n-1)),Y=v=>T+(H-T-B)*(70-Math.max(20,Math.min(70,v)))/50;
  const step=Math.max(1,Math.ceil(n/150)),pts=[];for(let i=0;i<n;i+=step){const a=sess.slice(i,i+step);pts.push([X(Math.min(n-1,i+(a.length-1)/2)),Y(a.reduce((p,x)=>p+x.cva,0)/a.length)])}
  const last=sess[n-1].cva,[lst,lcol]=status(last);
  let g=`<svg class="sx" viewBox="0 0 ${W} ${H}" role="img" aria-label="本次頸椎角度變化圖">`;
  g+=`<rect x="${L}" y="${Y(70)}" width="${W-L-Rr}" height="${Y(t)-Y(70)}" fill="#30d158" opacity=".13"/><rect x="${L}" y="${Y(t)}" width="${W-L-Rr}" height="${Y(rc)-Y(t)}" fill="#ff9f0a" opacity=".14"/><rect x="${L}" y="${Y(rc)}" width="${W-L-Rr}" height="${Y(20)-Y(rc)}" fill="#ff453a" opacity=".12"/>`;
- g+=`<text class="zl" x="${W-Rr+8}" y="${(Y(70)+Y(t))/2+4}" style="fill:var(--tl)">良好</text><text class="zl" x="${W-Rr+8}" y="${(Y(t)+Y(rc))/2+4}" style="fill:var(--wn)">注意</text><text class="zl" x="${W-Rr+8}" y="${(Y(rc)+Y(20))/2+4}" style="fill:var(--bd)">過低</text>`;
+ const zl=(a,b,w,v)=>g+=`<text class="zl" x="${W-Rr+8}" y="${(Y(a)+Y(b))/2+4}" style="fill:var(--${v})">${w}</text>`;
+ zl(70,t,k3?'良好':'坐正','tl');zl(t,rc,k3?'注意':'前傾','wn');if(k3)zl(rc,20,'過低','bd');
  [20,30,40,50,60,70].forEach(v=>g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}°</text>`);
  const tl=k=>mmss(Math.round(k));g+=`<text x="${L}" y="${H-6}">0:00</text><text x="${W-Rr}" y="${H-6}" text-anchor="end">${tl(n)}</text>`;
  g+=`<polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
  const lx=pts[pts.length-1][0],ly=Y(last);g+=`<circle cx="${lx}" cy="${ly}" r="6" fill="${lcol}" stroke="#fff" stroke-width="2"/><text x="${Math.min(lx,W-Rr-30)}" y="${Math.max(14,ly-12)}" text-anchor="middle" style="font-weight:700;fill:var(--ink)">${last.toFixed(0)}°</text></svg>`;
  $('s1').innerHTML=g;
- const cnt={g:0,w:0,r:0};sess.forEach(x=>{const c=x.cva;c>=t?cnt.g++:c<lim()?cnt.r++:cnt.w++});const pc=k=>Math.round(100*cnt[k]/n);
- $('s2').innerHTML=`<div class="shr" role="img" aria-label="良好 ${pc('g')}%、注意 ${pc('w')}%、過低 ${pc('r')}%"><i style="width:${100*cnt.g/n}%;background:#30d158"></i><i style="width:${100*cnt.w/n}%;background:#ff9f0a"></i><i style="width:${100*cnt.r/n}%;background:#ff453a"></i></div>`+
-  `<div class="shl"><span style="--d:#30d158">良好<b>${pc('g')}%</b></span><span style="--d:#ff9f0a">注意<b>${pc('w')}%</b></span><span style="--d:#ff453a">過低<b>${pc('r')}%</b></span><span style="margin-left:auto">時間比例</span></div>`;
+ const cnt={g:0,w:0,r:0};sess.forEach(x=>{const c=x.cva;good1(c)?cnt.g++:k3&&c<cfg().low?cnt.r++:cnt.w++});const pc=k=>Math.round(100*cnt[k]/n),nm=k3?['良好','注意','過低']:['接近坐正','頭部前傾'];
+ $('s2').innerHTML=`<div class="shr" role="img" aria-label="${nm.map((x,i)=>x+' '+pc('gwr'[i])+'%').join('、')}"><i style="width:${100*cnt.g/n}%;background:#30d158"></i><i style="width:${100*cnt.w/n}%;background:#ff9f0a"></i><i style="width:${100*cnt.r/n}%;background:#ff453a"></i></div>`+
+  `<div class="shl">${nm.map((x,i)=>`<span style="--d:${['#30d158','#ff9f0a','#ff453a'][i]}">${x}<b>${pc('gwr'[i])}%</b></span>`).join('')}<span style="margin-left:auto">時間比例</span></div>`;
  $('sessT').textContent='已偵測 '+mmss(n);
  const f=sess[0].cva,d=last-f;
  $('ssum').innerHTML=`已偵測 ${mmss(n)}${sessMpt>=1&&sessMpt!==1/60?'（虛擬約 '+fm(n*sessMpt)+' 分鐘）':''}。現在 <b style="color:${lcol}">${lst}</b>，eCVA ${last.toFixed(0)}°（開始時 ${f.toFixed(0)}°，${d>=0?'+':'−'}${Math.abs(d).toFixed(0)}°）。`}
 function beep(u){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440+u*440;g.gain.value=.03+.25*u;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}catch(e){}}
 let _rsT;addEventListener('resize',()=>{clearTimeout(_rsT);_rsT=setTimeout(()=>{try{renderSess()}catch(e){}},150)});
-function alertOut(c,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min(1,Math.max(0,(lim()-c)/(lim()-20)));
+function alertOut(c,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min(1,Math.max(0,(al()-c)/(al()-20)));
  W.className='';L.style.opacity=.15;L.style.boxShadow='none';T.className='';$('monC').classList.remove('hot');
  $('lampT').textContent=$('mLt').checked?'未亮':'已關閉';$('wristT').textContent=$('mV').checked?'未震動':'已關閉';
- if(!fire){T.textContent=c==null?'':c<lim()?`eCVA ${c.toFixed(0)}°，低於 ${lim()}°，再持續一下就會提醒。`:c<cfg().thr?`頭有點往前：eCVA ${c.toFixed(0)}°，良好是 ${cfg().thr}° 以上。`:`姿勢良好：eCVA ${c.toFixed(0)}°。`;return}
+ if(!fire){const df=cfg().neu-(c||0);T.textContent=c==null?'':c<=al()?`eCVA ${c.toFixed(1)}°，比坐正時低 ${df.toFixed(1)}°，已持續 ${mmss(Math.round(over))}，滿 ${holdM()} 分鐘就會提醒。`:good1(c)?`姿勢良好：eCVA ${c.toFixed(0)}°。`:`頭有點往前：eCVA ${c.toFixed(0)}°，良好是 ${cfg().thr}° 以上。`;return}
  if($('mLt').checked){L.style.opacity=.35+.65*u;L.style.boxShadow=`0 0 ${12+40*u}px #ffcc00`;$('lampT').textContent='亮燈提醒'}
  if($('mT').checked){T.className='hot';$('monC').classList.add('hot');T.textContent=`eCVA ${c.toFixed(0)}°，頭太往前了：請把頭抬起、背靠椅背。`}else T.textContent='';
  if($('mS').checked)beep(u);
  if($('mV').checked){void W.offsetWidth;W.className='buzz';$('wristT').textContent='震動提醒';try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}}
+// 提醒要持續的分鐘數。虛擬測資依「每筆代表分鐘」計時
+const holdM=()=>+$('hold').value>0?+$('hold').value:5;
 function tick(){let c=+$('cva').value,s=+$('sd').value;
- if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){const on=camOn();over=0;alertOut(null,false);monUI('pause','暫停計時',on?window.spineCam.msg:'請先開啟鏡頭並校正，完成後會自動開始計時。',on?null:toCam);progUI();return}c=r.cva;s=r.sd;$('cva').value=c;if(s!=null)$('sd').value=s}
+ if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){const on=camOn();if(++lost>10)over=0;alertOut(null,false);monUI('pause','暫停計時',on?window.spineCam.msg:'請先開啟鏡頭並校正，完成後會自動開始計時。',on?null:toCam);progUI();return}c=r.cva;s=r.sd;$('cva').value=c;if(s!=null)$('sd').value=s}
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
- live();sess.push({cva:c,sd:s});monUI('run','偵測中');over=c<lim()?over+1:0;
- alertOut(c,over>(+$('hold').value||1));renderSess();progUI()}
+ live();sess.push({cva:c,sd:s});monUI('run','偵測中');lost=0;over=c<=al()?over+sessMpt*60:0;
+ alertOut(c,over>holdM()*60+.001);renderSess();progUI()}
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 // 偵測控制卡：所有狀態都由 monUI 切換，避免同時出現互相矛盾的訊息
 const camOn=()=>!!(window.spineCam&&window.spineCam.on());
@@ -672,8 +687,8 @@ function monIdle(force){if(tm||(!force&&$('monC').dataset.s!=='idle'))return;con
 $('src').addEventListener('change',()=>monIdle());
 function progUI(){$('monTime').textContent=mmss(sess.length)}
 function stopS(){clearInterval(tm);tm=null;alertOut(null,false);monIdle(true)}
-function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=sessMpt,cv=sess.reduce((p,x)=>p+x.cva,0)/n,
- g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=(2*g-n)*m,gp=100*g/n,sdM=sess.filter(x=>x.sd!=null),sdA=sdM.length?sdM.reduce((p,x)=>p+x.sd,0)/sdM.length:null;
+function finish(){if(!sess.length){stopS();return}const n=sess.length,m=sessMpt,cv=sess.reduce((p,x)=>p+x.cva,0)/n,
+ g=sess.filter(x=>good1(x.cva)).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=(2*g-n)*m,gp=100*g/n,sdM=sess.filter(x=>x.sd!=null),sdA=sdM.length?sdM.reduce((p,x)=>p+x.sd,0)/sdM.length:null;
  stopS();$('sv').onclick();
  $('resScore').textContent=(pts>=0?'+':'−')+fm(Math.abs(pts))+' 點';$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
  const low=gp<50,skew=sdA!=null&&Math.abs(sdDeg(sdA))>=cfg().sdT;
@@ -688,9 +703,9 @@ $('guideX').onclick=()=>{$('guide').hidden=true;try{localStorage.setItem('spine-
 $('go').onclick=()=>{if(tm){finish();return}
  resHide();
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
- sessMpt=$('src').value==='sim'?mpt():1/60;sessT=$('src').value!=='cam';sess=[];over=0;tm=setInterval(tick,1000);tick()};
+ sessMpt=$('src').value==='sim'?mpt():1/60;sessT=$('src').value!=='cam';sess=[];over=lost=0;tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
- const L=buckets(sessMpt<1?60:bsz()).map(b=>({d,m:+(b.n*sessMpt).toFixed(2),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1),...(sessT?{t:1}:{})}));
+ const L=buckets(sessMpt<1?60:bsz()).map(b=>({d,m:+(b.n*sessMpt).toFixed(2),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1),b:cfg().neu,...(stk()?{k:1}:{}),...(sessT?{t:1}:{})}));
  const n=sess.length;sess=[];renderSess();addSegs(L);monUI('done','已存入存摺','這次共偵測 '+mmss(n)+'。',toBook)};
 function assess(){const c=cfg(),A=days();
  const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
@@ -716,7 +731,7 @@ function assess(){const c=cfg(),A=days();
   S.innerHTML=(low?'<b>這週頭部前傾的時間比良好坐姿多。</b>':'<b>這週良好坐姿的時間比較多。</b>')+
    `<br>這 ${W.n} 天共記錄 ${fm(W.T)} 分鐘，平均每天頭部前傾約 ${Math.round(W.perDay)} 分鐘，頸後肌肉用力平均是坐直時的 ${W.load.toFixed(2)} 倍（推估值）。`+
    (P?`良好坐姿比例${W.ratio>=P.ratio?'比上週多':'比上週少'} ${Math.abs(Math.round((W.ratio-P.ratio)*100))}%。`:'');
-  if(W.cva<c.thr)tips.push('<b>把螢幕抬高到眼睛的高度。</b>你這週平均 eCVA 是 '+W.cva.toFixed(0)+'°，低於良好的 '+c.thr+'°。看手機時把手機拿高，用電腦時把螢幕墊高。');
+  if(!good1(W.cva))tips.push('<b>把螢幕抬高到眼睛的高度。</b>你這週平均 eCVA 是 '+W.cva.toFixed(0)+'°，'+(stk()?'低於良好的 '+c.thr:'比坐正時低 '+(c.neu-W.cva).toFixed(0))+'°。看手機時把手機拿高，用電腦時把螢幕墊高。');
   if(W.perDay>=30)tips.push(`<b>每 30 分鐘休息 10 分鐘。</b>你每天頭部前傾約 ${Math.round(W.perDay)} 分鐘。這是衛福部的護眼建議，也可以順便抬頭活動脖子。`);
   if(W.ratio<.5)tips.push('<b>坐的時候背靠椅背、下巴微收。</b>想像頭頂被一條線往上拉，耳朵對齊肩膀。');
   if(P&&W.ratio<P.ratio)tips.push('<b>這週比上週退步了。</b>回想一下這週是不是考試、熬夜或用手機的時間變長，先從最常低頭的那個情境開始改。');
@@ -732,11 +747,11 @@ function assess(){const c=cfg(),A=days();
 const _r=render;render=function(){_r();assess()};
 // ===== 帳號與雲端同步（Firebase，Google 登入）=====
 let cloud=null,unsub=null;
-const clean=s=>Object.assign({d:String(s.d),m:+s.m,cva:+s.cva,sd:s.sd==null||s.sd===''||!isFinite(+s.sd)?null:+s.sd},s.t?{t:1}:{});
+const clean=s=>Object.assign({d:String(s.d),m:+s.m,cva:+s.cva,sd:s.sd==null||s.sd===''||!isFinite(+s.sd)?null:+s.sd},+s.b>0?{b:+s.b}:{},s.k?{k:1}:{},s.t?{t:1}:{});
 // 雲端規則要求 sd 是數字：沒測量的肩高差存成 NaN（Firestore 支援），讀回來再轉成 null
-// 測試資料標記：雲端規則只允許 d/m/cva/sd 四個欄位，所以把標記接在日期後面存成「2026-12-20|t」，讀回來再拆開
-const toCloud=s=>({d:s.t?s.d+'|t':s.d,m:s.m,cva:s.cva,sd:s.sd==null?NaN:s.sd}),
- fromCloud=s=>{const t=/\|t$/.test(s.d||'');return Object.assign(s,{d:t?s.d.slice(0,-2):s.d,sd:Number.isFinite(s.sd)?s.sd:null},t?{t:1}:{})};
+// 測試資料標記：雲端規則只允許 d/m/cva/sd 四個欄位，所以把標記接在日期後面，例如「2026-12-20|b53|k|t」（b＝坐正角度，k＝貼貼紙實測，t＝測試資料），讀回來再拆開
+const toCloud=s=>({d:s.d+(s.b?'|b'+s.b:'')+(s.k?'|k':'')+(s.t?'|t':''),m:s.m,cva:s.cva,sd:s.sd==null?NaN:s.sd}),
+ fromCloud=s=>{const [d,...f]=(s.d||'').split('|'),b=f.find(x=>x[0]==='b');return Object.assign(s,{d,sd:Number.isFinite(s.sd)?s.sd:null},b&&+b.slice(1)>0?{b:+b.slice(1)}:{},f.includes('k')?{k:1}:{},f.includes('t')?{t:1}:{})};
 function acct(line,box,hot){$('acctLine').textContent=line;const b=$('acctBox');b.textContent=box;b.className='alert'+(hot?' hot':'');b.style.background=hot?'':'var(--sf2)'}
 function cloudErr(e){acct('同步發生問題，請稍後重新整理。','同步發生問題：'+((e&&e.message)||'無法連線')+'。這次的變更可能還沒存到雲端。',true)}
 function loginUI(on){$('login').hidden=on;$('logout').hidden=!on;$('loginTop').textContent=on?'登出':'用 Google 登入'}
@@ -824,7 +839,7 @@ async function load(){
 // 把「肩膀中點→耳朵中點」投影到身體的側面（矢狀面），算出與水平的夾角，等同從正側面看的 CVA 近似值。
 // 校正時把坐直的角度對齊到「站直時 eCVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
 // 鏡頭結果即時帶到上方的「頸後肌肉用力」儀表、側面示意圖與 eCVA 滑桿（不用按開始偵測也會動）
-const COL=c=>{const t=+$('thr').value||48;return c>=t?'#30d158':c<lim()?'#ff453a':'#ff9f0a'};
+const COL=c=>good1(c)?'#30d158':stk()&&c<cfg().low?'#ff453a':'#ff9f0a';
 let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
  if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
  const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：鏡頭太側面，這段不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
