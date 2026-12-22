@@ -222,27 +222,20 @@ button:active{transform:scale(.95)}
 .dur button[aria-pressed="true"]{background:var(--ac);color:#fff}
 #prog{height:6px;border-radius:3px;background:#e5e5ea;overflow:hidden}
 #prog i{display:block;height:100%;width:0;background:var(--mc);transition:width 1s linear}
-/* 偵測結果通知：不擋住頁面，手機在上方、電腦在右下角，留到使用者關閉為止 */
-#resD{position:fixed;z-index:30;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:460px;margin:0 auto;padding:14px;border-radius:22px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 12px 40px rgba(0,0,0,.2)}
+/* 偵測結果通知：仿 Mac 通知橫幅，不擋住頁面，留到使用者關閉為止 */
+#resD{position:fixed;z-index:30;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:350px;margin:0 auto;border-radius:18px;background:rgba(248,248,250,.97);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 8px 28px rgba(0,0,0,.18)}
 #resD[hidden]{display:none}
-.nh{display:flex;align-items:center;gap:12px}
-.nh .logo{width:40px;height:40px;border-radius:10px;box-shadow:none}
-.nh .logo svg{width:28px;height:28px}
-.nt{flex:1;min-width:0}
-.nt h2{margin:0;font-size:17px;line-height:1.35}
-.nt span{display:block;font-size:13px;color:var(--mu)}
-#resScore{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1;text-align:right;white-space:nowrap}
-#resScore+small{display:block;font-size:12px;color:var(--mu);text-align:right}
-#resX{flex:none;align-self:flex-start;width:44px;height:44px;margin:-10px -10px 0 -8px;padding:0;background:transparent;color:var(--mu);font-size:16px}
-#resMsg{margin:10px 0 8px;font-size:15px;line-height:1.5}
-.ns{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--mu)}
-.ns span{white-space:nowrap}
-.ns b{color:var(--ink);margin-left:4px}
-.nb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.nb button{padding:10px 4px;font-size:15px;min-height:44px;white-space:nowrap}
-@media(min-width:960px){#resD{left:auto;right:24px;top:auto;bottom:24px;width:420px}}
+#resGo{display:flex;align-items:center;gap:11px;width:100%;padding:10px 34px 10px 12px;border-radius:18px;background:transparent;color:var(--ink);text-align:left;font-weight:400;letter-spacing:inherit}
+#resGo:hover{transform:none;filter:none;background:rgba(0,0,0,.04)}
+#resGo .logo{width:36px;height:36px;border-radius:9px;box-shadow:none}
+#resGo .logo svg{width:26px;height:26px}
+.nt{flex:1;min-width:0;display:block;font-size:14px;line-height:1.35}
+.nt>span{display:block}
+.nh{display:flex!important;align-items:baseline;gap:6px}
+.nh small{margin-left:auto;font-size:12px;color:var(--mu)}
+#resX{position:absolute;right:0;top:0;width:36px;height:36px;padding:0;background:transparent;color:var(--mu);font-size:13px}
+@media(min-width:960px){#resD{left:auto;right:20px;top:12px;width:350px}}
 @keyframes nin{from{opacity:0;transform:translateY(var(--ny,-24px))}}
-@media(min-width:960px){#resD{--ny:24px}}
 @media(prefers-reduced-motion:no-preference){#resD{animation:nin .35s cubic-bezier(.2,.8,.3,1)}}
 #camBadge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;padding:8px 14px;line-height:1.15;pointer-events:none}
 #camBadge b{display:block;font-size:32px;font-weight:800;letter-spacing:-.5px}
@@ -375,11 +368,9 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  </div>
 </div>
 
-<section id="resD" aria-labelledby="resT" hidden>
- <div class="nh"><div class="logo" aria-hidden="true"><svg width="32" height="32" viewBox="5 4 22 24"><rect x="7" y="6" width="18" height="20" rx="3" fill="#fff"/><path d="M10 6h2.6v20H10a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#d8ebff"/><g fill="#0a84ff"><rect x="8.4" y="7.6" width="3.6" height="2.4" rx="1"/><rect x="8" y="11" width="3.8" height="2.5" rx="1"/><rect x="7.9" y="14.5" width="3.9" height="2.6" rx="1"/><rect x="8" y="18.1" width="3.8" height="2.5" rx="1"/><rect x="8.4" y="21.6" width="3.6" height="2.4" rx="1"/></g><polyline points="15.2,20 17.7,16.9 19.7,18.3 22.4,13.6" fill="none" stroke="#34c3c9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.4" cy="13.6" r="1.6" fill="#34c3c9"/><rect x="15.2" y="9" width="6" height="1.5" rx=".75" fill="#d8ebff"/></svg></div><div class="nt"><h2 id="resT">偵測完成</h2><span id="resSub"></span></div><div><div id="resScore"></div><small>存摺點數</small></div><button id="resX" aria-label="關閉通知">✕</button></div>
- <p id="resMsg"></p>
- <div class="ns"><span>良好坐姿<b id="resGood"></b></span><span>平均負荷<b id="resLoad"></b></span><span>平均 CVA<b id="resCva"></b></span><span>肩高差<b id="resSd"></b></span></div>
- <div class="nb"><button id="resBook">看存摺</button><button id="resHealth" class="ghost">看建議</button><button id="resAgain" class="ghost">再測一次</button></div>
+<section id="resD" aria-label="偵測結果通知" hidden>
+ <button id="resGo"><span class="logo" aria-hidden="true"><svg width="32" height="32" viewBox="5 4 22 24"><rect x="7" y="6" width="18" height="20" rx="3" fill="#fff"/><path d="M10 6h2.6v20H10a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="#d8ebff"/><g fill="#0a84ff"><rect x="8.4" y="7.6" width="3.6" height="2.4" rx="1"/><rect x="8" y="11" width="3.8" height="2.5" rx="1"/><rect x="7.9" y="14.5" width="3.9" height="2.6" rx="1"/><rect x="8" y="18.1" width="3.8" height="2.5" rx="1"/><rect x="8.4" y="21.6" width="3.6" height="2.4" rx="1"/></g><polyline points="15.2,20 17.7,16.9 19.7,18.3 22.4,13.6" fill="none" stroke="#34c3c9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.4" cy="13.6" r="1.6" fill="#34c3c9"/><rect x="15.2" y="9" width="6" height="1.5" rx=".75" fill="#d8ebff"/></svg></span><span class="nt"><span class="nh"><b>偵測完成</b><b id="resScore"></b><small>現在</small></span><span id="resMsg"></span></span></button>
+ <button id="resX" aria-label="關閉通知">✕</button>
 </section>
 
 <!-- 我的存摺 -->
@@ -716,18 +707,14 @@ function stopS(){clearInterval(tm);tm=null;alertOut(0,false);monIdle(true)}
 function finish(){if(!sess.length){stopS();return}const n=sess.length,t=cfg().thr,m=sessMpt,cv=sess.reduce((p,x)=>p+x.cva,0)/n,
  g=sess.filter(x=>x.cva>=t).length,ld=sess.reduce((p,x)=>p+loadOf(x.cva),0)/n,pts=g*m-sess.reduce((p,x)=>p+(loadOf(x.cva)-1)*m,0),gp=100*g/n,sdM=sess.filter(x=>x.sd!=null),sdA=sdM.length?sdM.reduce((p,x)=>p+x.sd,0)/sdM.length:null;
  stopS();$('sv').onclick();
- $('resSub').textContent='共 '+mmss(n)+'，已存入存摺';
- $('resScore').textContent=(pts>=0?'+':'−')+fm(Math.abs(pts));$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
- $('resGood').textContent=gp.toFixed(0)+'%';$('resLoad').textContent='×'+ld.toFixed(1);$('resCva').textContent=cv.toFixed(0)+'°';
- const sdNo=sdA==null;$('resSd').textContent=sdNo?'未測量':Math.abs(sdA)<.5?'0%':(Math.abs(sdA).toFixed(1)+'%'+(sdA>0?' 右低':' 左低'));$('resSd').style.color=Math.abs(sdA)>=cfg().sdT?'var(--wn)':'';
- $('resMsg').textContent=(gp>=80?'很棒！這次大部分時間都維持良好坐姿，脊椎存款增加了。':gp>=50?'還不錯，但有一段時間頭往前傾。試著把螢幕調高、背靠椅背。':'這次頭前傾的時間偏多，頸椎負擔較大。建議到「健康提醒」看改善建議。')+(!sdNo&&Math.abs(sdA)>=cfg().sdT?' 另外這次'+(sdA>0?'右':'左')+'肩平均比較低（'+Math.abs(sdA).toFixed(1)+'%），注意書包背法和坐姿是否歪向一邊。':'');
+ $('resScore').textContent=(pts>=0?'+':'−')+fm(Math.abs(pts))+' 點';$('resScore').style.color=pts>=0?'var(--tl)':'var(--bd)';
+ const low=gp<50,skew=sdA!=null&&Math.abs(sdA)>=cfg().sdT;
+ $('resMsg').textContent='良好坐姿 '+gp.toFixed(0)+'%，負荷 ×'+ld.toFixed(1)+'，CVA '+cv.toFixed(0)+'°'+(skew?'，'+(sdA>0?'右':'左')+'肩偏低 '+Math.abs(sdA).toFixed(1)+'%':'')+'。'+(low?'頭前傾偏多，點這裡看建議。':'點這裡看存摺。');
+ $('resGo').onclick=()=>showTab($(low?'t-health':'t-book'));
  $('resD').hidden=false}
 const resHide=()=>{$('resD').hidden=true};
 $('resX').onclick=resHide;
 addEventListener('keydown',e=>{if(e.key==='Escape')resHide()});
-$('resBook').onclick=()=>showTab($('t-book'));
-$('resHealth').onclick=()=>showTab($('t-health'));
-$('resAgain').onclick=()=>$('go').click();
 try{if(!localStorage.getItem('spine-guide-off'))$('guide').hidden=false}catch(e){$('guide').hidden=false}
 $('guideX').onclick=()=>{$('guide').hidden=true;try{localStorage.setItem('spine-guide-off','1')}catch(e){}};
 $('go').onclick=()=>{if(tm){finish();return}
