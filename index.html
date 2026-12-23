@@ -46,17 +46,20 @@ main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .gauge{position:relative;width:min(56vw,230px);aspect-ratio:1;justify-self:center}
 .gauge svg{width:100%;height:100%;transform:rotate(135deg)}
 .gauge .trk{stroke:var(--sf2)}
-.gauge #ring{stroke:var(--c,var(--tl));transition:stroke-dasharray .2s ease-out,stroke .2s}
+.gauge #ring{stroke:var(--c,var(--tl));transition:stroke-dasharray .06s linear}
 .gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .gc .gl{font-size:13px;color:var(--mu)}
 .big{font:800 54px/1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",sans-serif;color:var(--c,var(--tl));letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:2px 0}
 .big small{font-size:26px;font-weight:700;margin-right:1px}
 .gc .gu{font-size:14px;font-weight:600;color:var(--c,var(--tl))}
 .side{display:flex;flex-direction:column;align-items:center;gap:8px}
+/* 狀態標籤固定寬度，容得下最長的文字，切換時不會推動圓環和小圖 */
+.side .pill{box-sizing:border-box;width:178px;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums}
 .figbox{background:var(--sf2);border-radius:16px;padding:6px 6px 0}
 .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:13px;color:var(--c,var(--tl));background:color-mix(in srgb,var(--c,var(--tl)) 13%,transparent);white-space:nowrap}
 #kgEst{font-size:13px;color:var(--mu);text-align:center;margin-top:4px}
 @media(max-width:480px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}.figbox svg{width:110px;height:106px}}
+@media(max-width:359px){.side{flex-direction:column}}
 /* 表單 */
 label{display:block;font-size:15px;color:var(--ink);margin-top:12px}
 label b{color:var(--mu);font-weight:500;float:right;font-variant-numeric:tabular-nums}
@@ -97,7 +100,7 @@ details[open] summary::after{transform:rotate(90deg)}
 .toggles{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
 .toggles .chk{border-bottom:0;padding:8px 0}
 /* 偵測控制卡：data-s＝idle 未開始／run 偵測中／pause 暫停計時／done 已存入，每個狀態只顯示當下需要的東西 */
-#monC{display:grid;gap:14px;border:2px solid color-mix(in srgb,var(--mc) 35%,transparent);--mc:var(--ac)}
+#monC{border:2px solid color-mix(in srgb,var(--mc) 35%,transparent);--mc:var(--ac)}
 #monC[data-s=run],#monC[data-s=done]{--mc:var(--tl)}
 #monC[data-s=pause]{--mc:var(--wn)}
 #monC.hot{--mc:var(--bd);background:var(--bd2)}
@@ -123,6 +126,7 @@ details[open] summary::after{transform:rotate(90deg)}
 @keyframes bz{50%{transform:translateX(3px)}}
 #monC:is([data-s=idle],[data-s=done]) :is(#monClk,.mon){display:none}
 #ssum:not(:empty){margin-top:12px}
+#camSt,#sessT{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* 數字方塊 */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--sf2);border-radius:14px;padding:12px}
@@ -201,13 +205,31 @@ button:active{transform:scale(.95)}
  .gauge{width:250px}
  .card{padding:22px}
  .foot{margin-top:8px}
- #monC{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 230px;align-items:center;gap:10px 24px;margin-bottom:20px}
- .mst{grid-area:1/1}.mtx{grid-area:2/1}
- .mon{grid-area:1/2/3/3}
- #monC:is([data-s=idle],[data-s=done]) :is(.mst,.mtx){grid-column:1/3}
- #go{grid-area:1/3/3/4}
+ #monC{margin-bottom:20px}
 }
-@media(min-width:960px) and (min-height:760px){#monC{position:sticky;top:12px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.08)}}
+/* 只有偵測中、暫停時才固定在畫面上方，方便隨時結束 */
+@media(min-width:960px) and (min-height:760px){#monC:is([data-s=run],[data-s=pause]){position:sticky;top:12px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.08)}}
+/* 所有狀態都是一條細橫列，不擋住下面的內容；窄畫面時說明文字排到第二行 */
+#monC{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 10px 8px 14px}
+#monC :is(.mst,.mst>div,.mon,.dev,.mtx){display:flex;align-items:center;gap:10px}
+#monC .mst{flex:none}
+#monC h2{font-size:15px;white-space:nowrap;min-width:5em}
+#monC .mdot{width:10px;height:10px;box-shadow:0 0 0 4px color-mix(in srgb,var(--mc) 18%,transparent);margin-left:4px}
+#monC #monClk b{font-size:20px;min-width:3em}
+/* 說明固定兩行高，太長時結尾用…，完整訊息在鏡頭那一格 */
+#monC .mtx{height:2.7em}
+#toast{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#monC .mtx{flex:1 1 0;min-width:0;font-size:14px;line-height:1.35}
+#monC .lnk{flex:none;padding:0;font-size:14px}
+#monC .mon{flex:none;flex-wrap:nowrap}
+#monC .dev{flex:none;background:none;padding:0;gap:5px;font-size:12px}
+#monC #lamp{width:16px;height:16px}
+#monC #wrist{width:12px;height:17px;border-width:2px;border-radius:4px}
+#monC #go{flex:none;margin-left:auto;width:auto;padding:9px 14px;font-size:14px;border-radius:12px;white-space:nowrap}
+/* 縮小時看不到的說明仍留給螢幕報讀軟體 */
+#monC :is(.mh,#monClk span,.dev b){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:699px){#monC .mtx{order:1;flex-basis:100%;align-items:flex-start}#monC .mon{margin-left:auto}#monC .mon+#go{margin-left:0}#monC:is([data-s=idle],[data-s=done]) #go{margin-left:auto}#monC{gap:6px 10px}}
+@media(max-width:480px){#monC .dev{font-size:0;gap:0}#monC h2{min-width:4em}#monC #monClk b{min-width:2.6em}#monC{column-gap:8px}}
 @media(min-width:960px) and (max-width:1100px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}}
 .guide{background:linear-gradient(135deg,#e8f1ff,#f3ecff);position:relative}
 .guide ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}
@@ -217,6 +239,8 @@ button:active{transform:scale(.95)}
 .dur{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap;align-items:center}
 .dur span{font-size:14px;color:#8e8e93;margin-right:4px}
 .dur button{flex:1;padding:9px 0;border-radius:12px;background:#f2f2f7;color:var(--ink);font-size:15px;font-weight:600}
+#camC button{white-space:nowrap}
+.dur button small{display:block;font-size:12px;font-weight:500;opacity:.8}
 .dur button[aria-pressed="true"]{background:var(--ac);color:#fff}
 /* 偵測結果通知：仿 Mac 通知橫幅，不擋住頁面，留到使用者關閉為止 */
 #resD{position:fixed;z-index:30;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:350px;margin:0 auto;border-radius:18px;background:rgba(248,248,250,.97);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 8px 28px rgba(0,0,0,.18)}
@@ -233,10 +257,10 @@ button:active{transform:scale(.95)}
 @media(min-width:960px){#resD{left:auto;right:20px;top:12px;width:350px}}
 @keyframes nin{from{opacity:0;transform:translateY(var(--ny,-24px))}}
 @media(prefers-reduced-motion:no-preference){#resD{animation:nin .35s cubic-bezier(.2,.8,.3,1)}}
-#camBadge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;padding:8px 14px;line-height:1.15;pointer-events:none}
+#camBadge{min-width:216px;box-sizing:border-box;font-variant-numeric:tabular-nums;position:absolute;left:12px;top:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;padding:8px 14px;line-height:1.15;pointer-events:none}
 #camBadge b{display:block;font-size:32px;font-weight:800;letter-spacing:-.5px}
 #camBadge span{font-size:14px;font-weight:600;opacity:.92}
-@media(max-width:480px){#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
+@media(max-width:480px){#camBadge{min-width:186px}#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
 #camBox{container-type:inline-size}
 #camCount{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;padding:3cqw;background:rgba(0,0,0,.35);color:#fff;text-align:center;pointer-events:none}
 #camCount[hidden]{display:none}
@@ -248,6 +272,8 @@ button:active{transform:scale(.95)}
 #camCount.warn .ring,#camCount.ok .ring{width:auto;height:auto;background:none}
 #camCount.warn b{font-size:12cqw;color:#ffd60a}
 #camMsg{font-size:17px;line-height:1.5;font-weight:600;color:var(--ink)}
+/* 開鏡頭後固定兩行高，文字上下置中；訊息都寫在兩行以內，切換時按鈕不會移動 */
+#camMsg.on{min-height:3em;display:flex;align-items:center}
 input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 .sec .sw{margin-left:auto}
 .sw{position:relative;display:inline-block;width:51px;height:31px;flex:none;vertical-align:middle}
@@ -263,7 +289,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 .shr{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--sf2);margin:14px 0 8px}
 .shr i{display:block;height:100%}
 .shl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
-.shl b{font-size:15px;color:var(--ink);margin-left:2px}
+.shl b{font-size:15px;color:var(--ink);margin-left:2px;display:inline-block;min-width:2.9em;font-variant-numeric:tabular-nums}
 .shl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--d)}
 .sempty{text-align:center;color:var(--mu);font-size:14px;padding:18px 0 8px;line-height:1.6}
 .sempty svg{display:block;margin:0 auto 8px}
@@ -311,7 +337,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
   <div class="hero">
    <div class="gauge">
     <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="395.8 527.8"/><circle id="ring" cx="100" cy="100" r="84" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 527.8"/></svg>
-    <div class="gc"><span class="gl">頸後肌肉用力</span><div class="big"><small>×</small><span id="kg">0</span></div><span class="gu">坐直時的倍數</span></div>
+    <div class="gc"><span class="gl">頸後肌肉用力</span><div class="big"><small>×</small><span id="kg">0</span></div><span class="gu">坐直時的倍數<br>越大，頭越往前</span></div>
    </div>
    <div class="side">
     <div class="figbox">
@@ -349,14 +375,13 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  </section>
  <section class="card" id="camC">
   <div class="ch">鏡頭偵測<em id="camSt">未開啟</em></div>
-  <div class="dur" id="camMode" role="group" aria-label="鏡頭位置" style="margin-top:0"><span>鏡頭位置</span><button data-m="front" aria-pressed="true">正面（內建鏡頭）</button><button data-m="side" aria-pressed="false">側面／斜角</button></div>
+  <div class="dur" id="camMode" role="group" aria-label="鏡頭位置" style="margin-top:0"><span>鏡頭位置</span><button data-m="front" aria-pressed="true">正面<small>內建鏡頭</small></button><button data-m="side" aria-pressed="false">正側面<small>鏡頭放旁邊 90°</small></button></div>
   <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px"><span style="flex:1">同時測量肩高差<small class="note" style="display:block" id="sdOnNote"></small></span><label class="sw"><input type="checkbox" id="sdOn" checked aria-label="同時測量肩高差"><span></span></label></div>
   <div id="camDevW" hidden style="margin-bottom:10px"><select id="camDev" aria-label="選擇鏡頭"></select></div>
   <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="camBadge"></div><div id="camCount" aria-hidden="true" hidden><div class="ring"><b></b></div><span></span></div></div>
   <div id="camMsg" class="note" style="margin:8px 0"></div>
   <div id="camH" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
-  <div id="camS" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
-  <div class="row"><button id="camOn">開啟鏡頭</button><button id="camCal" class="ghost" disabled>校正（坐直 5 秒）</button></div>
+  <div class="row"><button id="camOn">開啟鏡頭</button><button id="camCal" class="ghost" disabled>校正</button></div>
   <p class="note" style="margin:8px 0 0">影像只在這台電腦的瀏覽器裡處理，不會上傳。數值是用校正時的坐姿推算的估計值。</p>
  </section>
  </div>
@@ -503,7 +528,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
 </div>
  <h2 class="sec">關於計算方式</h2>
- <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防用的姿勢紀錄原型，不是診斷。<br><br><b>CVA 和 eCVA：</b>CVA（顱椎角）是從側面用耳屏和 C7 量出來的角度，論文用的都是 CVA。eCVA（estimated CVA）是這個網頁用鏡頭估計的 CVA。下面的切點和公式來自論文的 CVA，網頁用 eCVA 代入，兩者的誤差還沒有量過。<br><br><b>良好坐姿：</b>沒有貼貼紙實測時，只看和自己坐正時的差距：eCVA 低不到 5° 算良好坐姿，低 5° 以上算頭部前傾，不做分級。「坐正」是你按校正時的姿勢；沒有實測時，這個姿勢的角度假設為 53°，所以分界大約是 48°。<br><br><b>三級分級（只在貼貼紙實測時使用）：</b>50° 以上為良好（Ruivo 等人 2014，15～17 歲學生）；45.5° 到未滿 50° 為注意，介於兩個切點之間；低於 45.5° 為過低（Mostafaee 等人 2024，20～50 歲成人，<b>暫定</b>）。Ruivo 的 50° 是站著量的，用在坐姿是目前的限制。可以對照的是 van Niekerk 等人（2008）量 15～16 歲高中生的坐姿：平常坐平均 47.7°，坐直平均 52.7°。每筆紀錄依當時有沒有實測來判斷。<br><br><b>頸後肌肉用力：</b>依 Chen 與 Li（2026，<i>Scientific Reports</i>）40 位年輕成人的坐姿實驗，CVA 每減少 1°，頸豎脊肌活動增加 0.121 %MVC（最大用力的百分比）。公式：肌肉活動 = 13.0 − 0.121 × CVA；網頁把 eCVA 代入公式，倍數 = 目前的肌肉活動 ÷ 坐直時的肌肉活動。斜率 0.121 是論文公布的數值，截距 13.0 是從論文的圖 6 讀出來的。這是群體平均的估計，不是你的實測值，也不是頸椎承受的重量。<br><br><b>提醒：</b>eCVA 比自己坐正時下降 5°，並持續 5 分鐘才提醒。5° 是<b>暫定</b>，主要依據是 <a href="https://doi.org/10.3390/app14199075" target="_blank" rel="noopener">Park 與 Jung（2024）</a>的坐姿偵測系統：先量每個人的良好坐姿當基準，CVA 比基準低 5° 就判定為頭部前傾，和本頁的做法相近。該論文選 5°，是引用 Yip 等人的研究：頸痛者的 CVA 平均約低 5°。<a href="https://doi.org/10.1007/s12178-019-09594-y" target="_blank" rel="noopener">Mahmoud 等人（2019）</a>的統合分析中，成人頸痛者的 CVA 也平均低 4.84°；但青少年和全部年齡合計的差異都不顯著，而且這類研究不能證明因果，所以低 5° 不代表會頸痛。Park 與 Jung 只測了 10 位男性，用的是穿戴式感測器，不是鏡頭。另外，Gallego-Izquierdo 等人（2020）側面照片的最小可偵測變化也約 5°，Ruivo 等人（2014）同一位評估者重複量測的範圍達 9.81°，所以 5° 可能只是正常誤差，要等我們自己的重複量測實驗後再調整。5 分鐘是<b>團隊自訂</b>，沒有文獻；Park 與 Jung 是持續超過 10 秒就判定。鏡頭短暫看不清楚（10 秒內）時計時會暫停，超過 10 秒就重新計時，這也是團隊自訂。<br><br><b>肩膀高低：</b>肩線傾斜角 = arcsin(兩肩高度差 ÷ 兩肩距離)，用最近 7 天依時間加權的平均。小於 3° 視為平衡（Matamalas 等人，研究對象是側彎患者）。<br><br><b>有文獻參考、但不是直接規定的部分：</b><br>・7 天平均：兒少久坐研究建議至少量 6 天，或約 6～11 天，才能代表平常的狀況（PMC4219709、Barreira 等人 2015）。這些研究量的是久坐時間，不是肩膀高低。<br>・前傾滿 30 分鐘顯示休息建議：Kim 與 Koo（2016）發現頭部前傾的成人連續用手機 30 分鐘後，頸部和肩膀肌肉出現疲勞。我們用的是一天的累計時間，不是連續時間。<br>・良好坐姿有沒有超過一半：Estrada 等人（2023）用占較多秒數的姿勢代表一段 10 秒影片，我們把同樣的多數原則用在整段時間。一半不是健康標準。<br>・校正 5 秒：Titcomb 等人（2024）請受試者維持姿勢 5 秒後才拍照量 CVA。<br><br><b>由團隊設計的部分：</b>存摺「1 分鐘＝1 點」只是把分鐘數換個名稱，沒有健康上的換算意義。鏡頭角度、高度提示範圍與晃動限制是操作設定，不是醫學標準。<br><br><b>還是假設的部分：</b>沒有填實測值時，坐直的 eCVA 用 53°，依據是 <a href="https://doi.org/10.1186/1471-2474-9-113" target="_blank" rel="noopener">van Niekerk 等人（2008）</a>量 15～16 歲高中生坐直時的平均 52.7°；坐直組只有 13 人，標準差 11.2°，所以 53° 只是預設值，最好填入自己的實測角度。鏡頭視角用 70.42°（Logitech C920 規格），耳屏到 C7 用 10.8 cm（成人 C7 到後腦突起的平均長度，只是近似）。eCVA 還沒有和人工量測的 CVA 比對過，誤差未知。<br><br>鏡頭偵測使用 Google MediaPipe 的臉部與姿勢模型，鏡頭從正面拍攝。先坐直校正 5 秒，記下當時「兩眼外角距離 ÷ 肩寬」的比例；之後頭往前伸時，臉會更靠近鏡頭、看起來變大，比例就會上升，依此推算頭前伸的公分數，再用三角函數換算成 eCVA。這些數值都是估計值，換位置或移動鏡頭後要重新校正。<br><br>側面／斜角模式只用姿勢模型的 3D 骨架：先由兩肩的前後深度差算出身體相對鏡頭轉了幾度（0° 為正面、90° 為正側面），再把「肩膀中點→耳朵中點」投影到身體的側面，算出與水平線的夾角。所以鏡頭不必放在正側面，斜前方 25°～90° 都可以。這比較接近臨床量 CVA 的方式（以肩膀代替 C7，屬近似值）。校正時會把你坐直的角度對齊到「站直時 eCVA 參考」，並記下鏡頭角度；之後角度相差超過 15° 會提醒重新校正。按「校正」時，系統也會依你的角度自動選擇正面或側面／斜角模式。肩高差用 3D 骨架兩肩的上下差除以兩肩距離計算，鏡頭角度在 70° 以內才量得到（太側面時遠側肩膀會被擋住）；量不到的時段不記錄。</section>
+ <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防用的姿勢紀錄原型，不是診斷。<br><br><b>CVA 和 eCVA：</b>CVA（顱椎角）是從側面用耳屏和 C7 量出來的角度，論文用的都是 CVA。eCVA（estimated CVA）是這個網頁用鏡頭估計的 CVA。下面的切點和公式來自論文的 CVA，網頁用 eCVA 代入，兩者的誤差還沒有量過。<br><br><b>良好坐姿：</b>沒有貼貼紙實測時，只看和自己坐正時的差距：eCVA 低不到 5° 算良好坐姿，低 5° 以上算頭部前傾，不做分級。「坐正」是你按校正時的姿勢；沒有實測時，這個姿勢的角度假設為 53°，所以分界大約是 48°。<br><br><b>三級分級（只在貼貼紙實測時使用）：</b>50° 以上為良好（Ruivo 等人 2014，15～17 歲學生）；45.5° 到未滿 50° 為注意，介於兩個切點之間；低於 45.5° 為過低（Mostafaee 等人 2024，20～50 歲成人，<b>暫定</b>）。Ruivo 的 50° 是站著量的，用在坐姿是目前的限制。可以對照的是 van Niekerk 等人（2008）量 15～16 歲高中生的坐姿：平常坐平均 47.7°，坐直平均 52.7°。每筆紀錄依當時有沒有實測來判斷。<br><br><b>頸後肌肉用力：</b>依 Chen 與 Li（2026，<i>Scientific Reports</i>）40 位年輕成人的坐姿實驗，CVA 每減少 1°，頸豎脊肌活動增加 0.121 %MVC（最大用力的百分比）。公式：肌肉活動 = 13.0 − 0.121 × CVA；網頁把 eCVA 代入公式，倍數 = 目前的肌肉活動 ÷ 坐直時的肌肉活動。斜率 0.121 是論文公布的數值，截距 13.0 是從論文的圖 6 讀出來的。這是群體平均的估計，不是你的實測值，也不是頸椎承受的重量。<br><br><b>提醒：</b>eCVA 比自己坐正時下降 5°，並持續 5 分鐘才提醒。5° 是<b>暫定</b>，主要依據是 <a href="https://doi.org/10.3390/app14199075" target="_blank" rel="noopener">Park 與 Jung（2024）</a>的坐姿偵測系統：先量每個人的良好坐姿當基準，CVA 比基準低 5° 就判定為頭部前傾，和本頁的做法相近。該論文選 5°，是引用 Yip 等人的研究：頸痛者的 CVA 平均約低 5°。<a href="https://doi.org/10.1007/s12178-019-09594-y" target="_blank" rel="noopener">Mahmoud 等人（2019）</a>的統合分析中，成人頸痛者的 CVA 也平均低 4.84°；但青少年和全部年齡合計的差異都不顯著，而且這類研究不能證明因果，所以低 5° 不代表會頸痛。Park 與 Jung 只測了 10 位男性，用的是穿戴式感測器，不是鏡頭。另外，Gallego-Izquierdo 等人（2020）側面照片的最小可偵測變化也約 5°，Ruivo 等人（2014）同一位評估者重複量測的範圍達 9.81°，所以 5° 可能只是正常誤差，要等我們自己的重複量測實驗後再調整。5 分鐘是<b>團隊自訂</b>，沒有文獻；Park 與 Jung 是持續超過 10 秒就判定。鏡頭短暫看不清楚（10 秒內）時計時會暫停，超過 10 秒就重新計時，這也是團隊自訂。<br><br><b>肩膀高低：</b>肩線傾斜角 = arcsin(兩肩高度差 ÷ 兩肩距離)，用最近 7 天依時間加權的平均。小於 3° 視為平衡（Matamalas 等人，研究對象是側彎患者）。<br><br><b>有文獻參考、但不是直接規定的部分：</b><br>・7 天平均：兒少久坐研究建議至少量 6 天，或約 6～11 天，才能代表平常的狀況（PMC4219709、Barreira 等人 2015）。這些研究量的是久坐時間，不是肩膀高低。<br>・前傾滿 30 分鐘顯示休息建議：Kim 與 Koo（2016）發現頭部前傾的成人連續用手機 30 分鐘後，頸部和肩膀肌肉出現疲勞。我們用的是一天的累計時間，不是連續時間。<br>・良好坐姿有沒有超過一半：Estrada 等人（2023）用占較多秒數的姿勢代表一段 10 秒影片，我們把同樣的多數原則用在整段時間。一半不是健康標準。<br>・校正 5 秒：Titcomb 等人（2024）請受試者維持姿勢 5 秒後才拍照量 CVA。<br><br><b>由團隊設計的部分：</b>存摺「1 分鐘＝1 點」只是把分鐘數換個名稱，沒有健康上的換算意義。鏡頭角度、高度提示範圍與晃動限制是操作設定，不是醫學標準。<br><br><b>還是假設的部分：</b>沒有填實測值時，坐直的 eCVA 用 53°，依據是 <a href="https://doi.org/10.1186/1471-2474-9-113" target="_blank" rel="noopener">van Niekerk 等人（2008）</a>量 15～16 歲高中生坐直時的平均 52.7°；坐直組只有 13 人，標準差 11.2°，所以 53° 只是預設值，最好填入自己的實測角度。鏡頭視角用 70.42°（Logitech C920 規格），耳屏到 C7 用 10.8 cm（成人 C7 到後腦突起的平均長度，只是近似）。eCVA 還沒有和人工量測的 CVA 比對過，誤差未知。<br><br>鏡頭偵測使用 Google MediaPipe 的臉部與姿勢模型，鏡頭從正面拍攝。先坐直校正 5 秒，記下當時「兩眼外角距離 ÷ 肩寬」的比例；之後頭往前伸時，臉會更靠近鏡頭、看起來變大，比例就會上升。因為抬頭、低頭也會讓眼睛前後移動，這裡的眼距會先用臉部模型換算到耳朵的位置，扣掉抬頭、低頭的影響，再依此推算頭前伸的公分數，再用三角函數換算成 eCVA。這些數值都是估計值，換位置或移動鏡頭後要重新校正。<br><br>正側面模式只用姿勢模型的 3D 骨架：先由兩肩的前後深度差算出身體相對鏡頭轉了幾度（0° 為正面、90° 為正側面），再把「肩膀中點→耳朵中點」投影到身體的側面，算出與水平線的夾角。鏡頭要放在正側邊（90°）：我們用虛擬人物測試時，鏡頭在斜前方（約 30°～70°），頭往前時 eCVA 幾乎不變，所以校正時鏡頭角度不到 75° 就不會開始。這比較接近臨床量 CVA 的方式（以肩膀代替 C7，屬近似值）。校正時會把你坐直的角度對齊到「站直時 eCVA 參考」，並記下鏡頭角度；之後角度相差超過 15° 會提醒重新校正。按「校正」時，系統也會依你的角度自動選擇正面或正側面模式。肩高差只在正面模式量，用畫面上兩肩的上下差除以兩肩距離計算；正側面時遠側肩膀會被擋住，不記錄。</section>
 </div>
 </main>
 <script>
@@ -526,6 +551,8 @@ const cfg=()=>({thr:+$('thr').value||50,low:+$('low').value||45.5,neu:+$('neu').
 const stk=()=>$('stk').checked; // 坐正的角度是不是貼貼紙實測的
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 // 頸後肌肉用力是坐直時的幾倍
+// 圓環刻度：比坐正低 RING 度時滿格。只影響圓環長度，不影響倍數、變色、提醒和存檔
+const RING=18;
 const loadOf=(cva,b)=>Math.max(1,ces(cva)/ces(b||cfg().neu));
 // 肩高差存成「兩肩高度差 ÷ 兩肩距離」的百分比，顯示與判斷時換成肩線傾斜角（度）
 const sdDeg=p=>Math.asin(Math.max(-1,Math.min(1,p/100)))*180/Math.PI;
@@ -540,16 +567,25 @@ function status(c){if(stk())return c>=cfg().thr?['良好','var(--tl)']:c<cfg().l
  return good1(c)?['接近坐正','var(--tl)']:['頭部前傾','var(--wn)']}
 // 分鐘、點數的顯示：小於 10 顯示到小數一位
 const fm=x=>Math.abs(x)<10?(Math.round(x*10)/10).toString():Math.round(x).toString();
+// 畫面顯示用的狀態：變差時立刻換；變好時要超過門檻 1° 才換回來，這樣不會在門檻附近閃，也沒有等待時間。
+// 圓環、標籤和鏡頭畫面都用這個狀態，顏色才會一致。提醒計時和存檔都用原本的數值，不受影響
+let shC=null,shD=0;
+function steady(c){const cam=$('src').value==='cam',rank=x=>good1(x)?2:stk()&&x<cfg().low?0:1;
+ if(!cam||shC==null||rank(c)<=rank(shC)||rank(c-1)>rank(shC))shC=c;
+ const d=cfg().neu-c;if(Math.abs(d-shD)>=.75||!cam)shD=Math.round(d);
+ return shC}
+// 文字變短時保留原本的高度，下面的內容才不會上下跳
+const keepH=el=>{const h=el.offsetHeight;if(h>(parseFloat(el.style.minHeight)||0))el.style.minHeight=h+'px'};
 function live(){
- const c=+$('cva').value,s=+$('sd').value,k=loadOf(c),[t,col]=status(c);
+ const c=+$('cva').value,s=+$('sd').value,k=loadOf(c),[t,col]=status(steady(c));
  const r=c*Math.PI/180,ex=60+95*Math.cos(r),ey=190-95*Math.sin(r);
  $('neck').setAttribute('x2',ex);$('neck').setAttribute('y2',ey);
  $('head').setAttribute('cx',ex+18*Math.cos(r)*.6);$('head').setAttribute('cy',ey-18*Math.sin(r)*.6-6);
  $('ear').setAttribute('cx',ex);$('ear').setAttribute('cy',ey);
  $('arc').setAttribute('d',`M 100 190 A 40 40 0 0 0 ${60+40*Math.cos(r)} ${190-40*Math.sin(r)}`);
  $('cvat').textContent=c.toFixed(0)+'°';
- const df=cfg().neu-c;$('kg').textContent=k.toFixed(2);$('kgEst').textContent='依 eCVA 推估的群體平均值，坐直時＝×1';$('st').textContent=t+(df>=.5?'・比坐正低 '+df.toFixed(0)+'°':'');
- $('out').style.setProperty('--c',col);$('ring').setAttribute('stroke-dasharray',(Math.max(.03,Math.min(1,(k-1)/(loadOf(20)-1)))*395.8).toFixed(1)+' 527.8');$('cvaV').textContent=c.toFixed(1)+'°';
+ $('kg').textContent=k.toFixed(2);$('kgEst').textContent='依 eCVA 推估的群體平均值，坐直時＝×1';$('st').textContent=t+(shD>=1?'・比坐正低 '+shD+'°':'');
+ $('out').style.setProperty('--c',col);$('ring').setAttribute('stroke-dasharray',(Math.max(.03,Math.min(1,(k-1)/(loadOf(cfg().neu-RING)-1)))*395.8).toFixed(1)+' 527.8');$('cvaV').textContent=c.toFixed(1)+'°';
  $('sdV').textContent=(s>0?'右低 ':s<0?'左低 ':'')+Math.abs(sdDeg(s)).toFixed(1)+'°';
 }
 const tdOn=()=>$('tdOn').checked,vis=()=>tdOn()?segs:segs.filter(s=>!s.t);
@@ -630,7 +666,7 @@ const mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('
 function buckets(sz){sz=sz||bsz();const b=[];for(let i=0;i<sess.length;i+=sz){const a=sess.slice(i,i+sz);if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>good1(x.cva)).length/n})}return b}
 // 本次姿勢變化：一張 eCVA 折線圖（背景分成良好／注意／過低，沒有實測時只分坐正／前傾），下面一條時間比例長條
 function renderSess(){const t=line(),k3=stk(),rc=k3?cfg().low:20,n=sess.length;
- if(!n){$('ssum').textContent='';$('sessT').textContent='';
+ if(!n){$('ssum').textContent='';$('ssum').style.minHeight='';$('sessT').textContent='';
   $('s1').innerHTML='<div class="sempty"><svg width="120" height="44" viewBox="0 0 120 44" fill="none"><rect x="1" y="1" width="118" height="14" rx="3" fill="#e8f6ec"/><rect x="1" y="15" width="118" height="14" fill="#fff4e5"/><rect x="1" y="29" width="118" height="14" rx="3" fill="#ffebee"/><polyline points="6,10 30,12 52,20 74,18 96,30 114,26" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>按「開始偵測」後，這裡會即時畫出你的頸椎角度變化。<br>線在<b style="color:var(--tl)">綠色區</b>代表良好坐姿，掉到綠色區下面代表頭往前。</div>';$('s2').innerHTML='';return}
  const W=Math.round(Math.max(300,Math.min(700,($('s1').clientWidth||600)))),H=W<480?190:210,L=34,Rr=52,T=8,B=24,X=i=>L+(n<2?0:(W-L-Rr)*i/(n-1)),Y=v=>T+(H-T-B)*(70-Math.max(20,Math.min(70,v)))/50;
  const step=Math.max(1,Math.ceil(n/150)),pts=[];for(let i=0;i<n;i+=step){const a=sess.slice(i,i+step);pts.push([X(Math.min(n-1,i+(a.length-1)/2)),Y(a.reduce((p,x)=>p+x.cva,0)/a.length)])}
@@ -649,13 +685,13 @@ function renderSess(){const t=line(),k3=stk(),rc=k3?cfg().low:20,n=sess.length;
   `<div class="shl">${nm.map((x,i)=>`<span style="--d:${['#30d158','#ff9f0a','#ff453a'][i]}">${x}<b>${pc('gwr'[i])}%</b></span>`).join('')}<span style="margin-left:auto">時間比例</span></div>`;
  $('sessT').textContent='已偵測 '+mmss(n);
  const f=sess[0].cva,d=last-f;
- $('ssum').innerHTML=`已偵測 ${mmss(n)}${sessMpt>=1&&sessMpt!==1/60?'（虛擬約 '+fm(n*sessMpt)+' 分鐘）':''}。現在 <b style="color:${lcol}">${lst}</b>，eCVA ${last.toFixed(0)}°（開始時 ${f.toFixed(0)}°，${d>=0?'+':'−'}${Math.abs(d).toFixed(0)}°）。`}
+ $('ssum').innerHTML=`已偵測 ${mmss(n)}${sessMpt>=1&&sessMpt!==1/60?'（虛擬約 '+fm(n*sessMpt)+' 分鐘）':''}。現在 <b style="color:${lcol}">${lst}</b>，eCVA ${last.toFixed(0)}°（開始時 ${f.toFixed(0)}°，${d>=0?'+':'−'}${Math.abs(d).toFixed(0)}°）。`;keepH($('ssum'))}
 function beep(u){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440+u*440;g.gain.value=.03+.25*u;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}catch(e){}}
-let _rsT;addEventListener('resize',()=>{clearTimeout(_rsT);_rsT=setTimeout(()=>{try{renderSess()}catch(e){}},150)});
+let _rsT;addEventListener('resize',()=>{for(const i of['camMsg','camH','ssum'])$(i).style.minHeight='';clearTimeout(_rsT);_rsT=setTimeout(()=>{try{renderSess()}catch(e){}},150)});
 function alertOut(c,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min(1,Math.max(0,(al()-c)/(al()-20)));
  W.className='';L.style.opacity=.15;L.style.boxShadow='none';T.className='';$('monC').classList.remove('hot');
  $('lampT').textContent=$('mLt').checked?'未亮':'已關閉';$('wristT').textContent=$('mV').checked?'未震動':'已關閉';
- if(!fire){const df=cfg().neu-(c||0);T.textContent=c==null?'':c<=al()?`eCVA ${c.toFixed(1)}°，比坐正時低 ${df.toFixed(1)}°，已持續 ${mmss(Math.round(over))}，滿 ${holdM()} 分鐘就會提醒。`:good1(c)?`姿勢良好：eCVA ${c.toFixed(0)}°。`:`頭有點往前：eCVA ${c.toFixed(0)}°，良好是 ${cfg().thr}° 以上。`;return}
+ if(!fire){const df=cfg().neu-(c||0);T.textContent=c==null?'':c<=al()?`eCVA ${c.toFixed(0)}°，比坐正低 ${df.toFixed(0)}°，已持續 ${mmss(Math.round(over))}（滿 ${holdM()} 分鐘提醒）`:good1(c)?`姿勢良好：eCVA ${c.toFixed(0)}°。`:`頭有點往前：eCVA ${c.toFixed(0)}°，良好是 ${cfg().thr}° 以上。`;return}
  if($('mLt').checked){L.style.opacity=.35+.65*u;L.style.boxShadow=`0 0 ${12+40*u}px #ffcc00`;$('lampT').textContent='亮燈提醒'}
  if($('mT').checked){T.className='hot';$('monC').classList.add('hot');T.textContent=`eCVA ${c.toFixed(0)}°，頭太往前了：請把頭抬起、背靠椅背。`}else T.textContent='';
  if($('mS').checked)beep(u);
@@ -664,10 +700,10 @@ function alertOut(c,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min
 const holdM=()=>+$('hold').value>0?+$('hold').value:5;
 function tick(){let c=+$('cva').value,s=+$('sd').value;
  if($('src').value!=='cam')sessT=true; // 途中改用虛擬或手動資料，整段都算測試資料
- if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){const on=camOn();if(++lost>10)over=0;alertOut(null,false);monUI('pause','暫停計時',on?window.spineCam.msg:'請先開啟鏡頭並校正，完成後會自動開始計時。',on?null:toCam);progUI();return}c=r.cva;s=r.sd;$('cva').value=c;if(s!=null)$('sd').value=s}
+ if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){const on=camOn();if(++lost>10)over=0;alertOut(null,false);monUI('pause','暫停計時',on?window.spineCam.msg:'請先開啟鏡頭並校正，完成後會自動開始計時。',on?null:toCam);progUI();return}c=r.cva;s=r.sd}
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
- live();sess.push({cva:c,sd:s});monUI('run',$('src').value==='cam'?'偵測中':'示範中（非鏡頭資料）');lost=0;over=c<=al()?over+sessMpt*60:0;
+ live();sess.push({cva:c,sd:s});monUI('run',$('src').value==='cam'?'偵測中':'示範中');lost=0;over=c<=al()?over+sessMpt*60:0;
  alertOut(c,over>holdM()*60+.001);renderSess();progUI()}
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 // 偵測控制卡：所有狀態都由 monUI 切換，避免同時出現互相矛盾的訊息
@@ -680,7 +716,7 @@ function monUI(s,title,text,link){const put=(id,t)=>{if($(id).textContent!==t)$(
  goUI()}
 // 主按鈕：資料來源是鏡頭時，要先開鏡頭、校正完成，才會變成「開始偵測」
 const camStep=()=>$('src').value!=='cam'?'demo':window.spineCam?window.spineCam.step():'load';
-const GO={off:'開啟鏡頭',load:'鏡頭開啟中…',uncal:'校正（坐直 5 秒）',cal:'校正中…',ready:'開始偵測',demo:'開始示範'};
+const GO={off:'開啟鏡頭',load:'鏡頭開啟中…',uncal:'校正',cal:'校正中…',ready:'開始偵測',demo:'開始示範'};
 function goUI(){const G=$('go'),k=camStep(),t=tm?'結束偵測':GO[k];G.classList.toggle('on',!!tm);G.disabled=!tm&&(k==='load'||k==='cal');if(G.textContent!==t)G.textContent=t}
 // 未開始時，依資料來源與鏡頭狀態說明下一步；鏡頭狀態改變時也會呼叫
 function monIdle(force){goUI();if(tm||(!force&&$('monC').dataset.s!=='idle'))return;const src=$('src').value,end='按「開始偵測」，想停的時候按「結束偵測」，結果會自動存入存摺。';
@@ -701,7 +737,10 @@ function finish(){if(!sess.length){stopS();return}const n=sess.length,m=sessMpt,
  const low=gp<50,skew=sdA!=null&&Math.abs(sdDeg(sdA))>=cfg().sdT;
  $('resMsg').textContent='良好坐姿 '+gp.toFixed(0)+'%，頸後用力 ×'+ld.toFixed(2)+'，eCVA '+cv.toFixed(0)+'°'+(skew?'，'+(sdA>0?'右':'左')+'肩偏低 '+Math.abs(sdDeg(sdA)).toFixed(1)+'°':'')+'。'+(low?'頭前傾偏多，點這裡看建議。':'點這裡看存摺。');
  $('resGo').onclick=()=>showTab($(low?'t-health':'t-book'));
- $('resD').hidden=false}
+ $('resD').hidden=false;
+ // 結果通知 10 秒後自動收起；滑鼠或鍵盤還停在上面時先不收
+ clearTimeout(resT);resT=setTimeout(function hide(){if($('resD').matches(':hover,:focus-within')){resT=setTimeout(hide,2000);return}resHide()},10000)}
+let doneT,resT;
 const resHide=()=>{$('resD').hidden=true};
 $('resX').onclick=resHide;
 addEventListener('keydown',e=>{if(e.key==='Escape')resHide()});
@@ -715,7 +754,9 @@ $('go').onclick=()=>{if(tm){finish();return}
  sessMpt=$('src').value==='sim'?mpt():1/60;sessT=$('src').value!=='cam';sess=[];over=lost=0;tm=setInterval(tick,1000);tick()};
 $('sv').onclick=()=>{if(!sess.length)return;if(tm)stopS();const d=ds(new Date());
  const L=buckets(sessMpt<1?60:bsz()).map(b=>({d,m:+(b.n*sessMpt).toFixed(2),cva:+b.cva.toFixed(1),sd:b.sd==null?null:+b.sd.toFixed(1),b:cfg().neu,...(stk()?{k:1}:{}),...(sessT?{t:1}:{})}));
- const n=sess.length;sess=[];renderSess();addSegs(L);monUI('done','已存入存摺','這次共偵測 '+mmss(n)+'。',toBook)};
+ const n=sess.length;sess=[];renderSess();addSegs(L);monUI('done','已存入存摺','這次共偵測 '+mmss(n)+'。',toBook);
+ // 8 秒後回到「準備好了」；滑鼠或鍵盤還停在連結上時先不收
+ clearTimeout(doneT);doneT=setTimeout(function back(){if($('monC').dataset.s!=='done')return;if($('monGo').matches(':hover,:focus')){doneT=setTimeout(back,2000);return}monIdle(true)},8000)};
 function assess(){const c=cfg(),A=days();
  const today=new Date(),dd=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ds(d)};
  const win=(a,b)=>A.filter(r=>r.d>dd(a)&&r.d<=dd(b));
@@ -799,9 +840,11 @@ render();
 (()=>{
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
  MODEL={face:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',pose:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task'},
- EYE_CM=9.07,FOV=70.42,L_DEF=10.8,RAD=Math.PI/180; // 外眼角距離：香港年輕成人男 9.30、女 8.84 cm 的平均（PMC3730197）；鏡頭水平視角：Logitech C920 官方規格；L_DEF：成人 C7 到枕外隆凸平均 10.8 cm（EAJEM 10:53），用來近似耳屏到 C7
+ EYE_CM=9.07,FOV=70.42,L_DEF=10.8,RAD=Math.PI/180,
+ SIDE_MIN=75,SIDE_LOW=70; // SIDE_MIN／SIDE_LOW：正側面模式校正時、偵測中的最小鏡頭角度。虛擬人物測試中，斜前方（約 30°～70°）頭往前時 eCVA 幾乎不變，所以不用。
+// 外眼角距離：香港年輕成人男 9.30、女 8.84 cm 的平均（PMC3730197）；鏡頭水平視角：Logitech C920 官方規格；L_DEF：成人 C7 到枕外隆凸平均 10.8 cm（EAJEM 10:53），用來近似耳屏到 C7
 const v=$('camV'),o=$('camO'),g=o.getContext('2d');
-let sdOnV=true,sState='',sdBuf=[],sdOk=false,lastYaw=null,face,pose,stream,run=false,last=0,buf=[],cal=null,calBuf=null,out=null,okAt=0,mode='front';
+let sdOnV=true,lastYaw=null,face,pose,stream,run=false,last=0,buf=[],cal=null,calBuf=null,out=null,okAt=0,mode='front';
 try{mode=localStorage.getItem('spine-cam-mode')==='side'?'side':'front'}catch(e){}
 try{sdOnV=localStorage.getItem('spine-sd-on')!=='0'}catch(e){}
 $('sdOn').checked=sdOnV;
@@ -809,23 +852,23 @@ $('sdOn').checked=sdOnV;
 const meas=(id,a,b)=>{const x=+$(id).value;return x>=a&&x<=b?x:0};
 ['mZ','mL'].forEach(id=>{const k='spine-'+id;try{const x=localStorage.getItem(k);if(x)$(id).value=x}catch(e){}
  $(id).onchange=()=>{try{localStorage.setItem(k,$(id).value)}catch(e){}if(mode==='front')api.reset()}});
-function sdNote(){$('sdOnNote').textContent=sdOnV?'側面／斜角模式需要鏡頭角度在 70° 以內':'已關閉：側面鏡頭不限角度，肩高差不記錄、不納入肩膀高低觀察';if(!sdOnV){$('camS').hidden=true;sState=''}}
-$('sdOn').onchange=()=>{sdOnV=$('sdOn').checked;try{localStorage.setItem('spine-sd-on',sdOnV?'1':'0')}catch(e){}sdBuf=[];sdOk=false;sdNote()};
+function sdNote(){$('sdOnNote').textContent=sdOnV?'只有正面模式量得到，正側面模式只量 eCVA':'已關閉：肩高差不記錄、不納入肩膀高低觀察'}
+$('sdOn').onchange=()=>{sdOnV=$('sdOn').checked;try{localStorage.setItem('spine-sd-on',sdOnV?'1':'0')}catch(e){}sdNote()};
 sdNote();
-function sideHint(yaw){if(!sdOnV)return;const st=yaw<=70?'ok':'far',el=$('camS');
- if(st===sState){const y=$('sdYaw');if(y)y.textContent=yaw.toFixed(0);return}
- sState=st;el.hidden=false;el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
- if(st==='ok'){el.innerHTML='肩高差 ✓ 鏡頭角度約 <b id="sdYaw">'+yaw.toFixed(0)+'</b>°，兩邊肩膀都看得到，可以測量。';return}
- el.innerHTML='要量肩高差，鏡頭太側面了（現在約 <b id="sdYaw">'+yaw.toFixed(0)+'</b>°），這段不會記錄肩高差。請把鏡頭往前移到你的斜前方 30°～60°，或<button type="button" class="ghost" id="sdOffBtn" style="margin-top:8px;width:100%;padding:8px">關閉肩高差測量（只量 eCVA）</button>';
- $('sdOffBtn').onclick=()=>{$('sdOn').checked=false;$('sdOn').onchange()}}
-const TIP={front:'正面模式：鏡頭放在螢幕上方正對你。校正前把頭髮放到耳後、帽子拿下，臉和雙肩都要在畫面內。',side:'側面／斜角模式：鏡頭放在你的斜前方或側邊都可以（和正面相差約 25°～90°），跟肩膀差不多高，讓耳朵和肩膀入鏡。系統會自動判斷角度並換算。鏡頭角度在 70° 以內時也會量肩高差；太側面時看不到遠側肩膀，就量不到。'};
+const TIP={front:'正面模式：鏡頭放在螢幕上方正對你。校正前把頭髮放到耳後、帽子拿下，臉和雙肩都要在畫面內。',side:'正側面模式：鏡頭放在你的正側邊（90°），跟肩膀差不多高，讓耳朵和肩膀入鏡。鏡頭在斜前方時量不準，系統不會開始校正。這個模式只量 eCVA，不量肩高差。'};
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):NaN};
+// 畫面顯示用的角度：取最近 3 格的中位數，再依變化大小調整平滑：動得多就直接跟上，靜止時才平滑。
+// 只給儀表板和鏡頭畫面用；提醒、計時和存檔仍用 out（最近 5 格的中位數再平滑）
+let fast=null;
+const follow=(v)=>{if(!out)fast=null;const d=fast==null?99:Math.abs(v-fast),k=Math.min(1,Math.max(.35,d/3));fast=fast==null?v:fast+(v-fast)*k};
 const api=window.spineCam={msg:'請先在「鏡頭偵測」開啟鏡頭並校正。',
 reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等待校正';msg('設定改了，請重新按「校正」，坐直 5 秒。')}},
  on(){return run},
  step(){return !run?($('camOn').disabled?'load':'off'):cal?'ready':calBuf?'cal':'uncal'},
- read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||(mode==='side'&&!sdOk)||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
-const msg=t=>{$('camMsg').textContent=t;api.msg=t;monIdle()};
+ // 畫面用：和 read() 同樣的條件，但角度用反應較快的 fast
+ show(){const r=api.read();if(r&&fast!=null)r.cva=Math.max(20,Math.min(70,fast));return r},
+ read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
+const msg=t=>{const M=$('camMsg');M.classList.toggle('on',run);if(M.textContent!==t){M.textContent=t;if(run)keepH(M)}api.msg=t;monIdle()};
 function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[];calBuf.why=t}}
 // 校正倒數：直接用大字疊在鏡頭畫面上。偵測中斷時顯示原因，恢復後從 5 重新數
 const CAL_MS=5000;let calEnd=null;
@@ -845,23 +888,23 @@ async function load(){
  const mk=async(C,path,extra)=>{for(const d of['GPU','CPU']){try{return await C.createFromOptions(MP.fs,{baseOptions:{modelAssetPath:path,delegate:d},runningMode:'VIDEO',...extra})}catch(e){if(d==='CPU')throw e}}};
  if(!pose)pose=await mk(MP.PoseLandmarker,MODEL.pose,{numPoses:1});
  if(!face&&mode==='front')face=await mk(MP.FaceLandmarker,MODEL.face,{numFaces:1,outputFacialTransformationMatrixes:true})}
-// 側面／斜角模式：用 3D 骨架（worldLandmarks）判斷身體相對鏡頭轉了幾度，
+// 正側面模式：用 3D 骨架（worldLandmarks）判斷身體相對鏡頭轉了幾度，
 // 把「肩膀中點→耳朵中點」投影到身體的側面（矢狀面），算出與水平的夾角，等同從正側面看的 CVA 近似值。
 // 校正時把坐直的角度對齊到「站直時 eCVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
 // 鏡頭結果即時帶到上方的「頸後肌肉用力」儀表、側面示意圖與 eCVA 滑桿（不用按開始偵測也會動）
 const COL=c=>good1(c)?'#30d158':stk()&&c<cfg().low?'#ff453a':'#ff9f0a';
-let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
+let bdAt=0;function badge(t){if(t-bdAt<60)return;bdAt=t;const B=$('camBadge'),r=api.show();
  if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
- const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：鏡頭太側面，這段不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
- B.innerHTML='<b>eCVA '+r.cva.toFixed(0)+'°</b><span>頸後用力 ×'+k.toFixed(2)+'・'+st+'</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(sdDeg(r.sd))>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(r.cva)}
-let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(r.sd!=null)$('sd').value=r.sd;live()}
+ const k=loadOf(r.cva),sc=shC==null?r.cva:shC,st=status(sc)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：正側面量不到，不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
+ B.innerHTML='<b>eCVA '+r.cva.toFixed(0)+'°</b><span style="display:block">'+st+'・角度越小，頭越往前</span><span>頸後用力 ×'+k.toFixed(2)+'（越大越費力）</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(sdDeg(r.sd))>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(sc)}
+function showLive(){if($('src').value!=='cam')return;const r=api.show();if(!r)return;$('cva').value=r.cva;if(r.sd!=null)$('sd').value=r.sd;live()}
 // 鏡頭高度提示：鏡頭水平擺放時，和鏡頭同高的東西會出現在畫面正中間。
 // 脖子（耳朵和肩膀的中點）落在畫面中間 35%～65% 的帶狀區，代表鏡頭大約在脖子高度，低頭時的變化最明顯。
 let hState='';function heightHint(ny,W,H){
  g.save();g.setLineDash([10,8]);g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();g.restore();
  const st=ny<.35?'low':ny>.65?'high':'ok';if(st===hState)return;hState=st;const el=$('camH');el.hidden=false;
  el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
- el.textContent=st==='ok'?'鏡頭高度 ✓ 剛好：脖子在畫面中間的虛線附近。':st==='low'?'鏡頭太低了：脖子在畫面偏上方。請把鏡頭調高到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。鏡頭太低時，低頭的變化會被低估。':'鏡頭太高了：脖子在畫面偏下方。請把鏡頭調低到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。'}
+ el.textContent=st==='ok'?'鏡頭高度 ✓ 剛好：脖子在畫面中間的虛線附近。':st==='low'?'鏡頭太低了：脖子在畫面偏上方。請把鏡頭調高到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。鏡頭太低時，低頭的變化會被低估。':'鏡頭太高了：脖子在畫面偏下方。請把鏡頭調低到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。';keepH(el)}
 const yawOf=Q=>Math.atan2(Math.abs(Q[11].z-Q[12].z),Math.abs(Q[11].x-Q[12].x))/RAD; // 0°＝正對鏡頭，90°＝正側面
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2});
 function frameSide(W,H,t){
@@ -874,30 +917,29 @@ function frameSide(W,H,t){
   const a1=Math.atan2(ey-sy,ex-sx),a0=dir>0?0:-Math.PI;g.lineWidth=lw;g.globalAlpha=.35;g.beginPath();g.moveTo(sx,sy);g.arc(sx,sy,len*.45,Math.min(a0,a1),Math.max(a0,a1));g.closePath();g.fill();g.globalAlpha=1;
   g.beginPath();g.arc(sx,sy,len*.45,Math.min(a0,a1),Math.max(a0,a1));g.stroke();
   [[ex,ey],[sx,sy]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,lw*2.2,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=lw*.6;g.stroke();g.strokeStyle=col})}
- if(Math.min(vi(e),vi(sh))<.5)return bad('看不清楚耳朵或肩膀，請把頭髮放到耳後、確認光線充足。');
+ if(Math.min(vi(e),vi(sh))<.5)return bad('看不清楚耳朵或肩膀，請撥開頭髮、調亮光線。');
  heightHint((e.y+sh.y)/2,W,H);
  const yaw=yawOf(Q);lastYaw=yaw;
- if(yaw<25)return bad('你幾乎正對鏡頭（約 '+yaw.toFixed(0)+'°），請改用「正面」模式，或按「校正」讓系統自動切換。');
+ if(yaw<25)return bad('你正對著鏡頭，請改用「正面」或重按「校正」。');
  const S=mid(Q[11],Q[12]),E=mid(Q[7],Q[8]);let fx=-(Q[11].z-Q[12].z),fz=Q[11].x-Q[12].x;const n=Math.hypot(fx,fz)||1;fx/=n;fz/=n;
  if((Q[0].x-S.x)*fx+(Q[0].z-S.z)*fz<0){fx=-fx;fz=-fz}
  const fwd=(E.x-S.x)*fx+(E.z-S.z)*fz,up=S.y-E.y;
  if(up<.03)return bad('請坐直，讓耳朵在肩膀上方。');
  const raw=Math.atan2(up,fwd)/RAD;
- // 肩高差：用 3D 骨架兩肩的上下差 ÷ 兩肩距離（正值＝右肩較低）。鏡頭超過 70° 太側面時，遠側肩膀被擋住，不量
- sideHint(yaw);let sdv=null;if(sdOnV&&yaw<=70&&Math.min(vi(P[11]),vi(P[12]))>.3){const L3=Math.hypot(Q[11].x-Q[12].x,Q[11].y-Q[12].y,Q[11].z-Q[12].z);if(L3>.05)sdv=(Q[12].y-Q[11].y)/L3*100}
- sdBuf.push(sdv);if(sdBuf.length>5)sdBuf.shift();
+ // 正側面時遠側肩膀被擋住，不量肩高差（sd 記為沒有測量，不是 0）
  buf.push({a:raw,y:yaw});if(buf.length>15)buf.shift();if(buf.length<5)return;const cur=med(buf.slice(-5).map(x=>x.a)),cy=med(buf.map(x=>x.y));
+ if(cy<(calBuf?SIDE_MIN:SIDE_LOW))return bad('鏡頭太斜量不準，請移到正側邊或改用「正面」。');
  if(calBuf){calBuf.a.push({a:raw,y:yaw});calBuf.why='';const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
   if(el>=CAL_MS){const A=calBuf.a;calBuf=null;const m0=med(A.map(x=>x.a));
    if(A.length<30||med(A.map(x=>Math.abs(x.a-m0)))>3)endCal(false,'校正時晃動太多，請再按一次校正。');
-   else{cal={side:true,off:(+$('neu').value||53)-m0,yaw0:med(A.map(x=>x.y))};out=null;endCal(true,'校正完成（鏡頭角度約 '+cal.yaw0.toFixed(0)+'°），偵測中。'+(hState&&hState!=='ok'?'提醒：鏡頭高度不理想，數據可能偏小，建議調整後重新校正。':''))}}
+   else{cal={side:true,off:(+$('neu').value||53)-m0,yaw0:med(A.map(x=>x.y))};out=null;endCal(true,hState&&hState!=='ok'?'校正完成。鏡頭高度不理想，建議調整後重校。':'校正完成，偵測中。')}}
   return}
  if(!cal||!cal.side)return msg('請先按「校正」。');
- if(Math.abs(cy-cal.yaw0)>15)return bad('你和鏡頭的角度跟校正時差很多（現在約 '+cy.toFixed(0)+'°，校正時約 '+cal.yaw0.toFixed(0)+'°），請轉回來或重新校正。');
- const cv=cur+cal.off,sv=sdBuf.filter(x=>x!=null);sdOk=sdOnV&&sv.length>=3;const sdc=!sdOnV?0:sdOk?med(sv):(out?out.sd:0);
- out=out?{cva:out.cva*.5+cv*.5,sd:!sdOnV?0:sdOk?out.sd*.5+sdc*.5:out.sd}:{cva:cv,sd:sdc};okAt=t;showLive(t);
- $('camSt').textContent='eCVA '+out.cva.toFixed(0)+'°・鏡頭角度約 '+cy.toFixed(0)+'°';msg('偵測中。')}
-function setMode(m,keepDev){mode=m;sdBuf=[];sdOk=false;$('camS').hidden=true;sState='';$('camH').hidden=true;hState='';try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
+ if(Math.abs(cy-cal.yaw0)>15)return bad('身體角度和校正時差很多，請轉回來或重新校正。');
+ const cv=cur+cal.off;follow(med(buf.slice(-3).map(x=>x.a))+cal.off);
+ out={cva:out?out.cva*.5+cv*.5:cv,sd:null};okAt=t;showLive();
+ $('camSt').textContent='eCVA '+fast.toFixed(0)+'°・鏡頭角度約 '+cy.toFixed(0)+'°';msg('偵測中。')}
+function setMode(m,keepDev){mode=m;$('camH').hidden=true;hState='';try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
  document.querySelectorAll('#camMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  cal=null;out=null;buf=[];calBuf=null;
  if(run){$('camSt').textContent='等待校正';
@@ -917,6 +959,9 @@ async function listDev(){try{const D=(await navigator.mediaDevices.enumerateDevi
  if(cur)S.value=cur;$('camDevW').hidden=D.length<2}catch(e){}}
 $('camDev').onchange=async()=>{const id=$('camDev').value;try{localStorage.setItem('spine-cam-dev-'+mode,id)}catch(e){}if(!run)return;try{await useDev(id);cal=null;out=null;buf=[];calBuf=null;$('camSt').textContent='等待校正';msg('已換鏡頭（'+(mode==='side'?'側面':'正面')+'模式會記住這台），請重新按「校正」。')}catch(e){msg('無法切換鏡頭：'+(e.message||e.name))}};
 setMode(mode);applyTest();
+// 耳朵離鏡頭的距離（cm）。抬頭時眼睛會往後退、低頭時會往前，只看眼距會把抬頭誤當成頭往後，所以改看耳朵的位置。
+// d 是臉部模型的 4×4 位置矩陣（直行優先）；EAR 是 MediaPipe 標準臉型上耳朵前方那一點（234、454）的高度和前後位置
+const EAR={y:.67,z:-2.44},earZ=d=>-(d[6]*EAR.y+d[10]*EAR.z+d[14]);
 function frame(){
  const W=v.videoWidth,H=v.videoHeight,t=performance.now();if(mode==='side')return frameSide(W,H,t);
  const fr=face.detectForVideo(v,t),pr=pose.detectForVideo(v,t);if(pr.worldLandmarks&&pr.worldLandmarks[0])lastYaw=yawOf(pr.worldLandmarks[0]);const F=fr.faceLandmarks[0],P=pr.landmarks[0],M=fr.facialTransformationMatrixes&&fr.facialTransformationMatrixes[0];
@@ -925,11 +970,12 @@ function frame(){
  const a=F[33],b=F[263],l=P[11],r=P[12];
  g.strokeStyle='#34c759';g.fillStyle='#34c759';g.lineWidth=3;g.beginPath();g.moveTo(l.x*W,l.y*H);g.lineTo(r.x*W,r.y*H);g.moveTo(a.x*W,a.y*H);g.lineTo(b.x*W,b.y*H);g.stroke();
  [a,b,l,r].forEach(p=>{g.beginPath();g.arc(p.x*W,p.y*H,6,0,7);g.fill()});
- if(Math.min(l.visibility,r.visibility)<.5)return bad('看不清楚肩膀，請整理頭髮、帽子或外套，並確認光線充足。');
+ if(Math.min(l.visibility,r.visibility)<.5)return bad('看不清楚肩膀，請撥開頭髮或外套、調亮光線。');
  const d=M&&M.data,yaw=d?Math.atan2(-d[2],Math.hypot(d[6],d[10])):0; // 只用偏轉的大小，不用正負號
- if(Math.abs(yaw)>20*RAD)return bad('請正對螢幕，不要把頭或身體轉向旁邊。如果鏡頭本來就在斜前方或側邊，請改選「側面／斜角」，或直接按「校正」讓系統自動切換。');
- const ew=Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)/Math.cos(yaw),sh=Math.hypot((l.x-r.x)*W,(l.y-r.y)*H);
- buf.push({S:ew/sh,sh,ew,sd:(r.y-l.y)*H/sh*100});if(buf.length>15)buf.shift();
+ if(Math.abs(yaw)>20*RAD)return bad('請正對鏡頭；鏡頭在旁邊請改選「正側面」。');
+ if(!d)return bad('找不到臉，請讓頭和雙肩都進入畫面。');
+ const ew=Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)/Math.cos(yaw),ee=EYE_CM*(W/2)/Math.tan(FOV/2*RAD)/earZ(d),sh=Math.hypot((l.x-r.x)*W,(l.y-r.y)*H);
+ buf.push({S:ee/sh,sh,ew,sd:(r.y-l.y)*H/sh*100});if(buf.length>15)buf.shift();
  if(buf.length<5)return;
  const shs=buf.map(x=>x.sh),m=shs.reduce((p,x)=>p+x)/shs.length;
  if(Math.sqrt(shs.reduce((p,x)=>p+(x-m)**2,0)/shs.length)/m>.03)return bad('肩膀位置不穩定，請坐穩、不要晃動。');
@@ -940,14 +986,15 @@ function frame(){
    else{const f=(W/2)/Math.tan(FOV/2*RAD);cal={S0:m0,sh0:med(A.map(x=>x.sh)),L:meas('mL',5,25)||L_DEF,Z0:meas('mZ',20,150)||Math.min(100,Math.max(35,f*EYE_CM/med(A.map(x=>x.ew))))};out=null;endCal(true,'校正完成，偵測中。')}}
   return}
  if(!cal||cal.side)return msg('請先按「校正」。');
- if(Math.abs(cur.sh/cal.sh0-1)>.15)return bad('肩寬和校正時差很多（換了衣服或移動了？），請重新校正。');
- const h=cur.S/cal.S0-1,dd=Math.max(-3,Math.min(15,cal.Z0*h/(1+h))),th=(+$('neu').value||53)*RAD; // dd＝頭相對肩膀前伸的公分數
- const cv=Math.atan2(cal.L*Math.sin(th),cal.L*Math.cos(th)+dd)/RAD;
- out=out?{cva:out.cva*.5+cv*.5,sd:sdOnV?out.sd*.5+cur.sd*.5:0}:{cva:cv,sd:sdOnV?cur.sd:0};okAt=t;showLive(t);
- $('camSt').textContent='eCVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
-function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t);calUI()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
+ if(Math.abs(cur.sh/cal.sh0-1)>.15)return bad('肩寬和校正時差很多，請坐回原位或重新校正。');
+ const th=(+$('neu').value||53)*RAD,fwd=S=>{const h=S/cal.S0-1;return Math.max(-3,Math.min(15,cal.Z0*h/(1+h)))}, // 頭相對肩膀前伸的公分數
+  ang=d=>Math.atan2(cal.L*Math.sin(th),cal.L*Math.cos(th)+d)/RAD,dd=fwd(cur.S),cv=ang(dd);
+ follow(ang(fwd(med(buf.slice(-3).map(x=>x.S)))));
+ out=out?{cva:out.cva*.5+cv*.5,sd:sdOnV?out.sd*.5+cur.sd*.5:0}:{cva:cv,sd:sdOnV?cur.sd:0};okAt=t;showLive();
+ $('camSt').textContent='eCVA '+fast.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
+function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<30||v.readyState<2)return;last=t;try{frame();badge(t);calUI()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on;if(!on)applyTest()}
-function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;$('camS').hidden=true;sState='';lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
+function stop(){run=false;$('camMsg').style.minHeight=$('camH').style.minHeight='';calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;monIdle();
@@ -961,10 +1008,10 @@ $('camOn').onclick=async()=>{
   await load();
   o.width=v.videoWidth;o.height=v.videoHeight;buf=[];run=true;requestAnimationFrame(loop);
   $('camOn').textContent='關閉鏡頭';$('camCal').disabled=false;$('src').value='cam';lockSim(true);$('camSt').textContent=cal?'偵測中':'等待校正';
-  msg(cal?'偵測中。若移動過螢幕或鏡頭，請重新校正。':'請先按「校正」，坐直 5 秒。');
+  msg(cal?'偵測中。移動過鏡頭請重新校正。':'請先按「校正」，坐直 5 秒。');
  }catch(e){stop();msg('無法開啟鏡頭或載入模型：'+(e.message||e.name))}
  $('camOn').disabled=false;monIdle()};
-$('camCal').onclick=()=>{if(run&&lastYaw!=null){const want=lastYaw>=25?'side':'front';if(want!==mode)setMode(want,true)}cal=null;out=null;buf=[];calBuf={t0:performance.now(),a:[]};msg(mode==='side'?'校正：背靠椅背、坐直、平視前方，保持不動 5 秒。':'校正：背靠椅背、下巴微收、耳朵對齊肩膀、平視螢幕，保持不動。')};
+$('camCal').onclick=()=>{if(run&&lastYaw!=null){const want=lastYaw>=SIDE_MIN?'side':lastYaw<25?'front':mode;if(want!==mode)setMode(want,true)}cal=null;out=null;buf=[];calBuf={t0:performance.now(),a:[]};msg(mode==='side'?'背靠椅背、坐直、平視前方，保持 5 秒。':'背靠椅背、下巴微收、平視螢幕，保持 5 秒。')};
 })();
 </script>
 <script type="module">
