@@ -301,9 +301,9 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
   <button class="x" id="guideX" aria-label="關閉說明">✕</button>
   <div class="ch">怎麼使用？三步驟就完成</div>
   <ol>
-   <li><b>1</b>按「開始偵測」，坐著做自己的事</li>
-   <li><b>2</b>想停的時候按「結束偵測」，結果會自動存入存摺</li>
-   <li><b>3</b>看結果分數，再到「我的存摺」「健康提醒」看紀錄與建議</li>
+   <li><b>1</b>開啟鏡頭，坐直 5 秒完成校正</li>
+   <li><b>2</b>按「開始偵測」，坐著做自己的事</li>
+   <li><b>3</b>想停的時候按「結束偵測」，結果會自動存入存摺</li>
   </ol>
  </section>
  <div class="cols"><div class="col">
@@ -458,7 +458,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  <section class="card" id="testC">
   <div id="simLock" class="alert" hidden style="margin-bottom:12px">鏡頭偵測中：虛擬情境、虛擬資料和手動滑桿已暫時關閉，避免影響測量。關閉鏡頭後會恢復。</div>
   <div class="row">
-   <div><label style="margin-top:0">資料來源</label><select id="src"><option value="sim">虛擬測資</option><option value="man">手動滑桿</option><option value="cam">鏡頭</option></select></div>
+   <div><label style="margin-top:0">資料來源</label><select id="src" autocomplete="off"><option value="cam" selected>鏡頭</option><option value="sim">虛擬測資</option><option value="man">手動滑桿</option></select></div>
    <div><label style="margin-top:0">虛擬情境</label><select id="scn"><option value="drift">逐漸低頭</option><option value="wave">時好時壞</option><option value="good">穩定良好</option></select></div>
   </div>
   <label>肩高差（正值＝右肩較低）<b id="sdV"></b></label>
@@ -615,7 +615,7 @@ $('stdCva').onchange=()=>{const n=Math.max(40,Math.min(65,+$('stdCva').value||53
 // 測試工具總開關：關閉時只用鏡頭偵測，虛擬資料與手動滑桿全部停用
 function applyTest(){const on=$('testOn').checked,cam=!!(window.spineCam&&window.spineCam.on());
  $('testC').hidden=!on;$('testOff').hidden=on;try{localStorage.setItem('spine-test-on',on?'1':'0')}catch(e){}
- if(!on)$('src').value='cam';else if(!cam&&$('src').value==='cam')$('src').value='sim';
+ if(!on)$('src').value='cam';
  $('cva').disabled=!on||cam;monIdle()}
 try{if(localStorage.getItem('spine-test-on')==='0')$('testOn').checked=false}catch(e){}
 $('testOn').onchange=applyTest;
@@ -663,10 +663,11 @@ function alertOut(c,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min
 // 提醒要持續的分鐘數。虛擬測資依「每筆代表分鐘」計時
 const holdM=()=>+$('hold').value>0?+$('hold').value:5;
 function tick(){let c=+$('cva').value,s=+$('sd').value;
+ if($('src').value!=='cam')sessT=true; // 途中改用虛擬或手動資料，整段都算測試資料
  if($('src').value==='cam'){const r=window.spineCam&&window.spineCam.read();if(!r){const on=camOn();if(++lost>10)over=0;alertOut(null,false);monUI('pause','暫停計時',on?window.spineCam.msg:'請先開啟鏡頭並校正，完成後會自動開始計時。',on?null:toCam);progUI();return}c=r.cva;s=r.sd;$('cva').value=c;if(s!=null)$('sd').value=s}
  if($('src').value==='sim'){const t=sess.length,m=$('scn').value,tg=m==='good'?54:m==='drift'?Math.max(28,54-t*.5):47+9*Math.sin(t/10);
   $('cva').value=Math.max(20,Math.min(70,c*.6+tg*.4+rnd(-1.2,1.2)));$('sd').value=$('skew').checked?5.5+rnd(-1,1):rnd(-1.5,1.5);c=+$('cva').value;s=+$('sd').value}
- live();sess.push({cva:c,sd:s});monUI('run','偵測中');lost=0;over=c<=al()?over+sessMpt*60:0;
+ live();sess.push({cva:c,sd:s});monUI('run',$('src').value==='cam'?'偵測中':'示範中（非鏡頭資料）');lost=0;over=c<=al()?over+sessMpt*60:0;
  alertOut(c,over>holdM()*60+.001);renderSess();progUI()}
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 // 偵測控制卡：所有狀態都由 monUI 切換，避免同時出現互相矛盾的訊息
@@ -676,12 +677,18 @@ const toCam=['前往開啟鏡頭',()=>{$('camC').scrollIntoView({block:'center',
 function monUI(s,title,text,link){const put=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
  $('monC').dataset.s=s;put('monT',title);if(text!=null)put('toast',text);
  $('monGo').hidden=!link;if(link){put('monGo',link[0]);$('monGo').onclick=link[1]}
- $('go').classList.toggle('on',!!tm);put('go',tm?'結束偵測':'開始偵測')}
+ goUI()}
+// 主按鈕：資料來源是鏡頭時，要先開鏡頭、校正完成，才會變成「開始偵測」
+const camStep=()=>$('src').value!=='cam'?'demo':window.spineCam?window.spineCam.step():'load';
+const GO={off:'開啟鏡頭',load:'鏡頭開啟中…',uncal:'校正（坐直 5 秒）',cal:'校正中…',ready:'開始偵測',demo:'開始示範'};
+function goUI(){const G=$('go'),k=camStep(),t=tm?'結束偵測':GO[k];G.classList.toggle('on',!!tm);G.disabled=!tm&&(k==='load'||k==='cal');if(G.textContent!==t)G.textContent=t}
 // 未開始時，依資料來源與鏡頭狀態說明下一步；鏡頭狀態改變時也會呼叫
-function monIdle(force){if(tm||(!force&&$('monC').dataset.s!=='idle'))return;const src=$('src').value,end='按「開始偵測」，想停的時候按「結束偵測」，結果會自動存入存摺。';
- if(src==='sim')return monUI('idle','準備開始','目前是示範用的虛擬資料。想測自己的坐姿，請先開啟鏡頭。',toCam);
- if(src==='man')return monUI('idle','準備開始','目前用手動滑桿模擬角度。'+end);
- if(!camOn())return monUI('idle','先開啟鏡頭','開啟鏡頭並校正後，就可以開始偵測。',toCam);
+function monIdle(force){goUI();if(tm||(!force&&$('monC').dataset.s!=='idle'))return;const src=$('src').value,end='按「開始偵測」，想停的時候按「結束偵測」，結果會自動存入存摺。';
+ if(src==='sim')return monUI('idle','示範模式','目前用虛擬測資示範，不是你的坐姿。想測自己的坐姿，請開啟鏡頭。',toCam);
+ if(src==='man')return monUI('idle','示範模式','目前用手動滑桿模擬角度，不是你的坐姿。想測自己的坐姿，請開啟鏡頭。',toCam);
+ const k=camStep();
+ if(k==='off')return monUI('idle','先開啟鏡頭','開啟鏡頭並校正後，才能開始偵測。');
+ if(k==='uncal')return monUI('idle','接著校正',window.spineCam.msg);
  if(!window.spineCam.read())return monUI('idle','鏡頭準備中',window.spineCam.msg);
  monUI('idle','準備好了',end)}
 $('src').addEventListener('change',()=>monIdle());
@@ -701,6 +708,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape')resHide()});
 try{if(!localStorage.getItem('spine-guide-off'))$('guide').hidden=false}catch(e){$('guide').hidden=false}
 $('guideX').onclick=()=>{$('guide').hidden=true;try{localStorage.setItem('spine-guide-off','1')}catch(e){}};
 $('go').onclick=()=>{if(tm){finish();return}
+ const k=camStep();if(k==='load'||k==='cal')return;
+ if(k==='off'||k==='uncal'){resHide();toCam[1]();$(k==='off'?'camOn':'camCal').click();return}
  resHide();
  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){ac=null}
  sessMpt=$('src').value==='sim'?mpt():1/60;sessT=$('src').value!=='cam';sess=[];over=lost=0;tm=setInterval(tick,1000);tick()};
@@ -814,6 +823,7 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[n>>1]:(
 const api=window.spineCam={msg:'請先在「鏡頭偵測」開啟鏡頭並校正。',
 reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等待校正';msg('設定改了，請重新按「校正」，坐直 5 秒。')}},
  on(){return run},
+ step(){return !run?($('camOn').disabled?'load':'off'):cal?'ready':calBuf?'cal':'uncal'},
  read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||(mode==='side'&&!sdOk)||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
 const msg=t=>{$('camMsg').textContent=t;api.msg=t;monIdle()};
 function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[];calBuf.why=t}}
@@ -937,10 +947,10 @@ function frame(){
  $('camSt').textContent='eCVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t);calUI()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on;if(!on)applyTest()}
-function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;$('camS').hidden=true;sState='';lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;if($('src').value==='cam'&&$('testOn').checked)$('src').value='sim';monIdle()}
+function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;$('camS').hidden=true;sState='';lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
- $('camOn').disabled=true;
+ $('camOn').disabled=true;monIdle();
  try{
   if(!navigator.mediaDevices)throw new Error('這個網址不是 HTTPS 或 localhost，瀏覽器不允許使用鏡頭');
   const dv=await devPick(mode);
@@ -953,7 +963,7 @@ $('camOn').onclick=async()=>{
   $('camOn').textContent='關閉鏡頭';$('camCal').disabled=false;$('src').value='cam';lockSim(true);$('camSt').textContent=cal?'偵測中':'等待校正';
   msg(cal?'偵測中。若移動過螢幕或鏡頭，請重新校正。':'請先按「校正」，坐直 5 秒。');
  }catch(e){stop();msg('無法開啟鏡頭或載入模型：'+(e.message||e.name))}
- $('camOn').disabled=false};
+ $('camOn').disabled=false;monIdle()};
 $('camCal').onclick=()=>{if(run&&lastYaw!=null){const want=lastYaw>=25?'side':'front';if(want!==mode)setMode(want,true)}cal=null;out=null;buf=[];calBuf={t0:performance.now(),a:[]};msg(mode==='side'?'校正：背靠椅背、坐直、平視前方，保持不動 5 秒。':'校正：背靠椅背、下巴微收、耳朵對齊肩膀、平視螢幕，保持不動。')};
 })();
 </script>
