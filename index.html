@@ -311,7 +311,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
   <div class="hero">
    <div class="gauge">
     <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="84" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="395.8 527.8"/><circle id="ring" cx="100" cy="100" r="84" fill="none" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 527.8"/></svg>
-    <div class="gc"><span class="gl">頸後肌肉用力</span><div class="big"><small>×</small><span id="kg">0</span></div><span class="gu">坐直時的倍數</span></div>
+    <div class="gc"><span class="gl">頸後肌肉用力</span><div class="big"><small>×</small><span id="kg">0</span></div><span class="gu">坐直時的倍數<br>頭越往前，數字越大</span></div>
    </div>
    <div class="side">
     <div class="figbox">
@@ -349,13 +349,12 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
  </section>
  <section class="card" id="camC">
   <div class="ch">鏡頭偵測<em id="camSt">未開啟</em></div>
-  <div class="dur" id="camMode" role="group" aria-label="鏡頭位置" style="margin-top:0"><span>鏡頭位置</span><button data-m="front" aria-pressed="true">正面（內建鏡頭）</button><button data-m="side" aria-pressed="false">側面／斜角</button></div>
+  <div class="dur" id="camMode" role="group" aria-label="鏡頭位置" style="margin-top:0"><span>鏡頭位置</span><button data-m="front" aria-pressed="true">正面（內建鏡頭）</button><button data-m="side" aria-pressed="false">正側面（90°）</button></div>
   <div style="display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px"><span style="flex:1">同時測量肩高差<small class="note" style="display:block" id="sdOnNote"></small></span><label class="sw"><input type="checkbox" id="sdOn" checked aria-label="同時測量肩高差"><span></span></label></div>
   <div id="camDevW" hidden style="margin-bottom:10px"><select id="camDev" aria-label="選擇鏡頭"></select></div>
   <div id="camBox" style="position:relative;display:none;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9"><video id="camV" playsinline muted style="width:100%;height:100%;transform:scaleX(-1)"></video><canvas id="camO" style="position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)"></canvas><div id="camBadge"></div><div id="camCount" aria-hidden="true" hidden><div class="ring"><b></b></div><span></span></div></div>
   <div id="camMsg" class="note" style="margin:8px 0"></div>
   <div id="camH" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
-  <div id="camS" class="note" hidden style="margin:-4px 0 8px;padding:8px 12px;border-radius:10px"></div>
   <div class="row"><button id="camOn">開啟鏡頭</button><button id="camCal" class="ghost" disabled>校正（坐直 5 秒）</button></div>
   <p class="note" style="margin:8px 0 0">影像只在這台電腦的瀏覽器裡處理，不會上傳。數值是用校正時的坐姿推算的估計值。</p>
  </section>
@@ -503,7 +502,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 
 </div>
  <h2 class="sec">關於計算方式</h2>
- <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防用的姿勢紀錄原型，不是診斷。<br><br><b>CVA 和 eCVA：</b>CVA（顱椎角）是從側面用耳屏和 C7 量出來的角度，論文用的都是 CVA。eCVA（estimated CVA）是這個網頁用鏡頭估計的 CVA。下面的切點和公式來自論文的 CVA，網頁用 eCVA 代入，兩者的誤差還沒有量過。<br><br><b>良好坐姿：</b>沒有貼貼紙實測時，只看和自己坐正時的差距：eCVA 低不到 5° 算良好坐姿，低 5° 以上算頭部前傾，不做分級。「坐正」是你按校正時的姿勢；沒有實測時，這個姿勢的角度假設為 53°，所以分界大約是 48°。<br><br><b>三級分級（只在貼貼紙實測時使用）：</b>50° 以上為良好（Ruivo 等人 2014，15～17 歲學生）；45.5° 到未滿 50° 為注意，介於兩個切點之間；低於 45.5° 為過低（Mostafaee 等人 2024，20～50 歲成人，<b>暫定</b>）。Ruivo 的 50° 是站著量的，用在坐姿是目前的限制。可以對照的是 van Niekerk 等人（2008）量 15～16 歲高中生的坐姿：平常坐平均 47.7°，坐直平均 52.7°。每筆紀錄依當時有沒有實測來判斷。<br><br><b>頸後肌肉用力：</b>依 Chen 與 Li（2026，<i>Scientific Reports</i>）40 位年輕成人的坐姿實驗，CVA 每減少 1°，頸豎脊肌活動增加 0.121 %MVC（最大用力的百分比）。公式：肌肉活動 = 13.0 − 0.121 × CVA；網頁把 eCVA 代入公式，倍數 = 目前的肌肉活動 ÷ 坐直時的肌肉活動。斜率 0.121 是論文公布的數值，截距 13.0 是從論文的圖 6 讀出來的。這是群體平均的估計，不是你的實測值，也不是頸椎承受的重量。<br><br><b>提醒：</b>eCVA 比自己坐正時下降 5°，並持續 5 分鐘才提醒。5° 是<b>暫定</b>，主要依據是 <a href="https://doi.org/10.3390/app14199075" target="_blank" rel="noopener">Park 與 Jung（2024）</a>的坐姿偵測系統：先量每個人的良好坐姿當基準，CVA 比基準低 5° 就判定為頭部前傾，和本頁的做法相近。該論文選 5°，是引用 Yip 等人的研究：頸痛者的 CVA 平均約低 5°。<a href="https://doi.org/10.1007/s12178-019-09594-y" target="_blank" rel="noopener">Mahmoud 等人（2019）</a>的統合分析中，成人頸痛者的 CVA 也平均低 4.84°；但青少年和全部年齡合計的差異都不顯著，而且這類研究不能證明因果，所以低 5° 不代表會頸痛。Park 與 Jung 只測了 10 位男性，用的是穿戴式感測器，不是鏡頭。另外，Gallego-Izquierdo 等人（2020）側面照片的最小可偵測變化也約 5°，Ruivo 等人（2014）同一位評估者重複量測的範圍達 9.81°，所以 5° 可能只是正常誤差，要等我們自己的重複量測實驗後再調整。5 分鐘是<b>團隊自訂</b>，沒有文獻；Park 與 Jung 是持續超過 10 秒就判定。鏡頭短暫看不清楚（10 秒內）時計時會暫停，超過 10 秒就重新計時，這也是團隊自訂。<br><br><b>肩膀高低：</b>肩線傾斜角 = arcsin(兩肩高度差 ÷ 兩肩距離)，用最近 7 天依時間加權的平均。小於 3° 視為平衡（Matamalas 等人，研究對象是側彎患者）。<br><br><b>有文獻參考、但不是直接規定的部分：</b><br>・7 天平均：兒少久坐研究建議至少量 6 天，或約 6～11 天，才能代表平常的狀況（PMC4219709、Barreira 等人 2015）。這些研究量的是久坐時間，不是肩膀高低。<br>・前傾滿 30 分鐘顯示休息建議：Kim 與 Koo（2016）發現頭部前傾的成人連續用手機 30 分鐘後，頸部和肩膀肌肉出現疲勞。我們用的是一天的累計時間，不是連續時間。<br>・良好坐姿有沒有超過一半：Estrada 等人（2023）用占較多秒數的姿勢代表一段 10 秒影片，我們把同樣的多數原則用在整段時間。一半不是健康標準。<br>・校正 5 秒：Titcomb 等人（2024）請受試者維持姿勢 5 秒後才拍照量 CVA。<br><br><b>由團隊設計的部分：</b>存摺「1 分鐘＝1 點」只是把分鐘數換個名稱，沒有健康上的換算意義。鏡頭角度、高度提示範圍與晃動限制是操作設定，不是醫學標準。<br><br><b>還是假設的部分：</b>沒有填實測值時，坐直的 eCVA 用 53°，依據是 <a href="https://doi.org/10.1186/1471-2474-9-113" target="_blank" rel="noopener">van Niekerk 等人（2008）</a>量 15～16 歲高中生坐直時的平均 52.7°；坐直組只有 13 人，標準差 11.2°，所以 53° 只是預設值，最好填入自己的實測角度。鏡頭視角用 70.42°（Logitech C920 規格），耳屏到 C7 用 10.8 cm（成人 C7 到後腦突起的平均長度，只是近似）。eCVA 還沒有和人工量測的 CVA 比對過，誤差未知。<br><br>鏡頭偵測使用 Google MediaPipe 的臉部與姿勢模型，鏡頭從正面拍攝。先坐直校正 5 秒，記下當時「兩眼外角距離 ÷ 肩寬」的比例；之後頭往前伸時，臉會更靠近鏡頭、看起來變大，比例就會上升，依此推算頭前伸的公分數，再用三角函數換算成 eCVA。這些數值都是估計值，換位置或移動鏡頭後要重新校正。<br><br>側面／斜角模式只用姿勢模型的 3D 骨架：先由兩肩的前後深度差算出身體相對鏡頭轉了幾度（0° 為正面、90° 為正側面），再把「肩膀中點→耳朵中點」投影到身體的側面，算出與水平線的夾角。所以鏡頭不必放在正側面，斜前方 25°～90° 都可以。這比較接近臨床量 CVA 的方式（以肩膀代替 C7，屬近似值）。校正時會把你坐直的角度對齊到「站直時 eCVA 參考」，並記下鏡頭角度；之後角度相差超過 15° 會提醒重新校正。按「校正」時，系統也會依你的角度自動選擇正面或側面／斜角模式。肩高差用 3D 骨架兩肩的上下差除以兩肩距離計算，鏡頭角度在 70° 以內才量得到（太側面時遠側肩膀會被擋住）；量不到的時段不記錄。</section>
+ <section class="card note" style="font-size:14px;line-height:1.6">本頁是預防用的姿勢紀錄原型，不是診斷。<br><br><b>CVA 和 eCVA：</b>CVA（顱椎角）是從側面用耳屏和 C7 量出來的角度，論文用的都是 CVA。eCVA（estimated CVA）是這個網頁用鏡頭估計的 CVA。下面的切點和公式來自論文的 CVA，網頁用 eCVA 代入，兩者的誤差還沒有量過。<br><br><b>良好坐姿：</b>沒有貼貼紙實測時，只看和自己坐正時的差距：eCVA 低不到 5° 算良好坐姿，低 5° 以上算頭部前傾，不做分級。「坐正」是你按校正時的姿勢；沒有實測時，這個姿勢的角度假設為 53°，所以分界大約是 48°。<br><br><b>三級分級（只在貼貼紙實測時使用）：</b>50° 以上為良好（Ruivo 等人 2014，15～17 歲學生）；45.5° 到未滿 50° 為注意，介於兩個切點之間；低於 45.5° 為過低（Mostafaee 等人 2024，20～50 歲成人，<b>暫定</b>）。Ruivo 的 50° 是站著量的，用在坐姿是目前的限制。可以對照的是 van Niekerk 等人（2008）量 15～16 歲高中生的坐姿：平常坐平均 47.7°，坐直平均 52.7°。每筆紀錄依當時有沒有實測來判斷。<br><br><b>頸後肌肉用力：</b>依 Chen 與 Li（2026，<i>Scientific Reports</i>）40 位年輕成人的坐姿實驗，CVA 每減少 1°，頸豎脊肌活動增加 0.121 %MVC（最大用力的百分比）。公式：肌肉活動 = 13.0 − 0.121 × CVA；網頁把 eCVA 代入公式，倍數 = 目前的肌肉活動 ÷ 坐直時的肌肉活動。斜率 0.121 是論文公布的數值，截距 13.0 是從論文的圖 6 讀出來的。這是群體平均的估計，不是你的實測值，也不是頸椎承受的重量。<br><br><b>提醒：</b>eCVA 比自己坐正時下降 5°，並持續 5 分鐘才提醒。5° 是<b>暫定</b>，主要依據是 <a href="https://doi.org/10.3390/app14199075" target="_blank" rel="noopener">Park 與 Jung（2024）</a>的坐姿偵測系統：先量每個人的良好坐姿當基準，CVA 比基準低 5° 就判定為頭部前傾，和本頁的做法相近。該論文選 5°，是引用 Yip 等人的研究：頸痛者的 CVA 平均約低 5°。<a href="https://doi.org/10.1007/s12178-019-09594-y" target="_blank" rel="noopener">Mahmoud 等人（2019）</a>的統合分析中，成人頸痛者的 CVA 也平均低 4.84°；但青少年和全部年齡合計的差異都不顯著，而且這類研究不能證明因果，所以低 5° 不代表會頸痛。Park 與 Jung 只測了 10 位男性，用的是穿戴式感測器，不是鏡頭。另外，Gallego-Izquierdo 等人（2020）側面照片的最小可偵測變化也約 5°，Ruivo 等人（2014）同一位評估者重複量測的範圍達 9.81°，所以 5° 可能只是正常誤差，要等我們自己的重複量測實驗後再調整。5 分鐘是<b>團隊自訂</b>，沒有文獻；Park 與 Jung 是持續超過 10 秒就判定。鏡頭短暫看不清楚（10 秒內）時計時會暫停，超過 10 秒就重新計時，這也是團隊自訂。<br><br><b>肩膀高低：</b>肩線傾斜角 = arcsin(兩肩高度差 ÷ 兩肩距離)，用最近 7 天依時間加權的平均。小於 3° 視為平衡（Matamalas 等人，研究對象是側彎患者）。<br><br><b>有文獻參考、但不是直接規定的部分：</b><br>・7 天平均：兒少久坐研究建議至少量 6 天，或約 6～11 天，才能代表平常的狀況（PMC4219709、Barreira 等人 2015）。這些研究量的是久坐時間，不是肩膀高低。<br>・前傾滿 30 分鐘顯示休息建議：Kim 與 Koo（2016）發現頭部前傾的成人連續用手機 30 分鐘後，頸部和肩膀肌肉出現疲勞。我們用的是一天的累計時間，不是連續時間。<br>・良好坐姿有沒有超過一半：Estrada 等人（2023）用占較多秒數的姿勢代表一段 10 秒影片，我們把同樣的多數原則用在整段時間。一半不是健康標準。<br>・校正 5 秒：Titcomb 等人（2024）請受試者維持姿勢 5 秒後才拍照量 CVA。<br><br><b>由團隊設計的部分：</b>存摺「1 分鐘＝1 點」只是把分鐘數換個名稱，沒有健康上的換算意義。鏡頭角度、高度提示範圍與晃動限制是操作設定，不是醫學標準。<br><br><b>還是假設的部分：</b>沒有填實測值時，坐直的 eCVA 用 53°，依據是 <a href="https://doi.org/10.1186/1471-2474-9-113" target="_blank" rel="noopener">van Niekerk 等人（2008）</a>量 15～16 歲高中生坐直時的平均 52.7°；坐直組只有 13 人，標準差 11.2°，所以 53° 只是預設值，最好填入自己的實測角度。鏡頭視角用 70.42°（Logitech C920 規格），耳屏到 C7 用 10.8 cm（成人 C7 到後腦突起的平均長度，只是近似）。eCVA 還沒有和人工量測的 CVA 比對過，誤差未知。<br><br>鏡頭偵測使用 Google MediaPipe 的臉部與姿勢模型，鏡頭從正面拍攝。先坐直校正 5 秒，記下當時「兩眼外角距離 ÷ 肩寬」的比例；之後頭往前伸時，臉會更靠近鏡頭、看起來變大，比例就會上升，依此推算頭前伸的公分數，再用三角函數換算成 eCVA。這些數值都是估計值，換位置或移動鏡頭後要重新校正。<br><br>正側面模式只用姿勢模型的 3D 骨架：先由兩肩的前後深度差算出身體相對鏡頭轉了幾度（0° 為正面、90° 為正側面），再把「肩膀中點→耳朵中點」投影到身體的側面，算出與水平線的夾角。鏡頭要放在正側邊（90°）：我們用虛擬人物測試時，鏡頭在斜前方（約 30°～70°），頭往前時 eCVA 幾乎不變，所以校正時鏡頭角度不到 75° 就不會開始。這比較接近臨床量 CVA 的方式（以肩膀代替 C7，屬近似值）。校正時會把你坐直的角度對齊到「站直時 eCVA 參考」，並記下鏡頭角度；之後角度相差超過 15° 會提醒重新校正。按「校正」時，系統也會依你的角度自動選擇正面或正側面模式。肩高差只在正面模式量，用畫面上兩肩的上下差除以兩肩距離計算；正側面時遠側肩膀會被擋住，不記錄。</section>
 </div>
 </main>
 <script>
@@ -799,9 +798,11 @@ render();
 (()=>{
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
  MODEL={face:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',pose:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task'},
- EYE_CM=9.07,FOV=70.42,L_DEF=10.8,RAD=Math.PI/180; // 外眼角距離：香港年輕成人男 9.30、女 8.84 cm 的平均（PMC3730197）；鏡頭水平視角：Logitech C920 官方規格；L_DEF：成人 C7 到枕外隆凸平均 10.8 cm（EAJEM 10:53），用來近似耳屏到 C7
+ EYE_CM=9.07,FOV=70.42,L_DEF=10.8,RAD=Math.PI/180,
+ SIDE_MIN=75,SIDE_LOW=70; // SIDE_MIN／SIDE_LOW：正側面模式校正時、偵測中的最小鏡頭角度。虛擬人物測試中，斜前方（約 30°～70°）頭往前時 eCVA 幾乎不變，所以不用。
+// 外眼角距離：香港年輕成人男 9.30、女 8.84 cm 的平均（PMC3730197）；鏡頭水平視角：Logitech C920 官方規格；L_DEF：成人 C7 到枕外隆凸平均 10.8 cm（EAJEM 10:53），用來近似耳屏到 C7
 const v=$('camV'),o=$('camO'),g=o.getContext('2d');
-let sdOnV=true,sState='',sdBuf=[],sdOk=false,lastYaw=null,face,pose,stream,run=false,last=0,buf=[],cal=null,calBuf=null,out=null,okAt=0,mode='front';
+let sdOnV=true,lastYaw=null,face,pose,stream,run=false,last=0,buf=[],cal=null,calBuf=null,out=null,okAt=0,mode='front';
 try{mode=localStorage.getItem('spine-cam-mode')==='side'?'side':'front'}catch(e){}
 try{sdOnV=localStorage.getItem('spine-sd-on')!=='0'}catch(e){}
 $('sdOn').checked=sdOnV;
@@ -809,22 +810,16 @@ $('sdOn').checked=sdOnV;
 const meas=(id,a,b)=>{const x=+$(id).value;return x>=a&&x<=b?x:0};
 ['mZ','mL'].forEach(id=>{const k='spine-'+id;try{const x=localStorage.getItem(k);if(x)$(id).value=x}catch(e){}
  $(id).onchange=()=>{try{localStorage.setItem(k,$(id).value)}catch(e){}if(mode==='front')api.reset()}});
-function sdNote(){$('sdOnNote').textContent=sdOnV?'側面／斜角模式需要鏡頭角度在 70° 以內':'已關閉：側面鏡頭不限角度，肩高差不記錄、不納入肩膀高低觀察';if(!sdOnV){$('camS').hidden=true;sState=''}}
-$('sdOn').onchange=()=>{sdOnV=$('sdOn').checked;try{localStorage.setItem('spine-sd-on',sdOnV?'1':'0')}catch(e){}sdBuf=[];sdOk=false;sdNote()};
+function sdNote(){$('sdOnNote').textContent=sdOnV?'只有正面模式量得到，正側面模式只量 eCVA':'已關閉：肩高差不記錄、不納入肩膀高低觀察'}
+$('sdOn').onchange=()=>{sdOnV=$('sdOn').checked;try{localStorage.setItem('spine-sd-on',sdOnV?'1':'0')}catch(e){}sdNote()};
 sdNote();
-function sideHint(yaw){if(!sdOnV)return;const st=yaw<=70?'ok':'far',el=$('camS');
- if(st===sState){const y=$('sdYaw');if(y)y.textContent=yaw.toFixed(0);return}
- sState=st;el.hidden=false;el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
- if(st==='ok'){el.innerHTML='肩高差 ✓ 鏡頭角度約 <b id="sdYaw">'+yaw.toFixed(0)+'</b>°，兩邊肩膀都看得到，可以測量。';return}
- el.innerHTML='要量肩高差，鏡頭太側面了（現在約 <b id="sdYaw">'+yaw.toFixed(0)+'</b>°），這段不會記錄肩高差。請把鏡頭往前移到你的斜前方 30°～60°，或<button type="button" class="ghost" id="sdOffBtn" style="margin-top:8px;width:100%;padding:8px">關閉肩高差測量（只量 eCVA）</button>';
- $('sdOffBtn').onclick=()=>{$('sdOn').checked=false;$('sdOn').onchange()}}
-const TIP={front:'正面模式：鏡頭放在螢幕上方正對你。校正前把頭髮放到耳後、帽子拿下，臉和雙肩都要在畫面內。',side:'側面／斜角模式：鏡頭放在你的斜前方或側邊都可以（和正面相差約 25°～90°），跟肩膀差不多高，讓耳朵和肩膀入鏡。系統會自動判斷角度並換算。鏡頭角度在 70° 以內時也會量肩高差；太側面時看不到遠側肩膀，就量不到。'};
+const TIP={front:'正面模式：鏡頭放在螢幕上方正對你。校正前把頭髮放到耳後、帽子拿下，臉和雙肩都要在畫面內。',side:'正側面模式：鏡頭放在你的正側邊（90°），跟肩膀差不多高，讓耳朵和肩膀入鏡。鏡頭在斜前方時量不準，系統不會開始校正。這個模式只量 eCVA，不量肩高差。'};
 const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[n>>1]:(s[n/2-1]+s[n/2])/2):NaN};
 const api=window.spineCam={msg:'請先在「鏡頭偵測」開啟鏡頭並校正。',
 reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等待校正';msg('設定改了，請重新按「校正」，坐直 5 秒。')}},
  on(){return run},
  step(){return !run?($('camOn').disabled?'load':'off'):cal?'ready':calBuf?'cal':'uncal'},
- read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||(mode==='side'&&!sdOk)||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
+ read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
 const msg=t=>{$('camMsg').textContent=t;api.msg=t;monIdle()};
 function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[];calBuf.why=t}}
 // 校正倒數：直接用大字疊在鏡頭畫面上。偵測中斷時顯示原因，恢復後從 5 重新數
@@ -845,15 +840,15 @@ async function load(){
  const mk=async(C,path,extra)=>{for(const d of['GPU','CPU']){try{return await C.createFromOptions(MP.fs,{baseOptions:{modelAssetPath:path,delegate:d},runningMode:'VIDEO',...extra})}catch(e){if(d==='CPU')throw e}}};
  if(!pose)pose=await mk(MP.PoseLandmarker,MODEL.pose,{numPoses:1});
  if(!face&&mode==='front')face=await mk(MP.FaceLandmarker,MODEL.face,{numFaces:1,outputFacialTransformationMatrixes:true})}
-// 側面／斜角模式：用 3D 骨架（worldLandmarks）判斷身體相對鏡頭轉了幾度，
+// 正側面模式：用 3D 骨架（worldLandmarks）判斷身體相對鏡頭轉了幾度，
 // 把「肩膀中點→耳朵中點」投影到身體的側面（矢狀面），算出與水平的夾角，等同從正側面看的 CVA 近似值。
 // 校正時把坐直的角度對齊到「站直時 eCVA 參考」，抵銷肩膀代替 C7 與鏡頭角度造成的固定誤差。
 // 鏡頭結果即時帶到上方的「頸後肌肉用力」儀表、側面示意圖與 eCVA 滑桿（不用按開始偵測也會動）
 const COL=c=>good1(c)?'#30d158':stk()&&c<cfg().low?'#ff453a':'#ff9f0a';
 let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
  if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
- const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：鏡頭太側面，這段不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
- B.innerHTML='<b>eCVA '+r.cva.toFixed(0)+'°</b><span>頸後用力 ×'+k.toFixed(2)+'・'+st+'</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(sdDeg(r.sd))>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(r.cva)}
+ const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：正側面量不到，不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
+ B.innerHTML='<b>eCVA '+r.cva.toFixed(0)+'°</b><span style="display:block">'+st+'・角度越小，頭越往前</span><span>頸後用力 ×'+k.toFixed(2)+'（越大越費力）</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(sdDeg(r.sd))>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(r.cva)}
 let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(r.sd!=null)$('sd').value=r.sd;live()}
 // 鏡頭高度提示：鏡頭水平擺放時，和鏡頭同高的東西會出現在畫面正中間。
 // 脖子（耳朵和肩膀的中點）落在畫面中間 35%～65% 的帶狀區，代表鏡頭大約在脖子高度，低頭時的變化最明顯。
@@ -883,10 +878,9 @@ function frameSide(W,H,t){
  const fwd=(E.x-S.x)*fx+(E.z-S.z)*fz,up=S.y-E.y;
  if(up<.03)return bad('請坐直，讓耳朵在肩膀上方。');
  const raw=Math.atan2(up,fwd)/RAD;
- // 肩高差：用 3D 骨架兩肩的上下差 ÷ 兩肩距離（正值＝右肩較低）。鏡頭超過 70° 太側面時，遠側肩膀被擋住，不量
- sideHint(yaw);let sdv=null;if(sdOnV&&yaw<=70&&Math.min(vi(P[11]),vi(P[12]))>.3){const L3=Math.hypot(Q[11].x-Q[12].x,Q[11].y-Q[12].y,Q[11].z-Q[12].z);if(L3>.05)sdv=(Q[12].y-Q[11].y)/L3*100}
- sdBuf.push(sdv);if(sdBuf.length>5)sdBuf.shift();
+ // 正側面時遠側肩膀被擋住，不量肩高差（sd 記為沒有測量，不是 0）
  buf.push({a:raw,y:yaw});if(buf.length>15)buf.shift();if(buf.length<5)return;const cur=med(buf.slice(-5).map(x=>x.a)),cy=med(buf.map(x=>x.y));
+ if(cy<(calBuf?SIDE_MIN:SIDE_LOW))return bad('鏡頭在斜前方（約 '+cy.toFixed(0)+'°），這個角度量不準。請把鏡頭移到正側邊（90°），或改用「正面」模式。');
  if(calBuf){calBuf.a.push({a:raw,y:yaw});calBuf.why='';const el=t-calBuf.t0;msg('校正中…請保持不動，還要 '+Math.max(0,Math.ceil(5-el/1000))+' 秒');
   if(el>=CAL_MS){const A=calBuf.a;calBuf=null;const m0=med(A.map(x=>x.a));
    if(A.length<30||med(A.map(x=>Math.abs(x.a-m0)))>3)endCal(false,'校正時晃動太多，請再按一次校正。');
@@ -894,10 +888,10 @@ function frameSide(W,H,t){
   return}
  if(!cal||!cal.side)return msg('請先按「校正」。');
  if(Math.abs(cy-cal.yaw0)>15)return bad('你和鏡頭的角度跟校正時差很多（現在約 '+cy.toFixed(0)+'°，校正時約 '+cal.yaw0.toFixed(0)+'°），請轉回來或重新校正。');
- const cv=cur+cal.off,sv=sdBuf.filter(x=>x!=null);sdOk=sdOnV&&sv.length>=3;const sdc=!sdOnV?0:sdOk?med(sv):(out?out.sd:0);
- out=out?{cva:out.cva*.5+cv*.5,sd:!sdOnV?0:sdOk?out.sd*.5+sdc*.5:out.sd}:{cva:cv,sd:sdc};okAt=t;showLive(t);
+ const cv=cur+cal.off;
+ out={cva:out?out.cva*.5+cv*.5:cv,sd:null};okAt=t;showLive(t);
  $('camSt').textContent='eCVA '+out.cva.toFixed(0)+'°・鏡頭角度約 '+cy.toFixed(0)+'°';msg('偵測中。')}
-function setMode(m,keepDev){mode=m;sdBuf=[];sdOk=false;$('camS').hidden=true;sState='';$('camH').hidden=true;hState='';try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
+function setMode(m,keepDev){mode=m;$('camH').hidden=true;hState='';try{localStorage.setItem('spine-cam-mode',m)}catch(e){}
  document.querySelectorAll('#camMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  cal=null;out=null;buf=[];calBuf=null;
  if(run){$('camSt').textContent='等待校正';
@@ -927,7 +921,7 @@ function frame(){
  [a,b,l,r].forEach(p=>{g.beginPath();g.arc(p.x*W,p.y*H,6,0,7);g.fill()});
  if(Math.min(l.visibility,r.visibility)<.5)return bad('看不清楚肩膀，請整理頭髮、帽子或外套，並確認光線充足。');
  const d=M&&M.data,yaw=d?Math.atan2(-d[2],Math.hypot(d[6],d[10])):0; // 只用偏轉的大小，不用正負號
- if(Math.abs(yaw)>20*RAD)return bad('請正對螢幕，不要把頭或身體轉向旁邊。如果鏡頭本來就在斜前方或側邊，請改選「側面／斜角」，或直接按「校正」讓系統自動切換。');
+ if(Math.abs(yaw)>20*RAD)return bad('請正對螢幕，不要把頭或身體轉向旁邊。如果鏡頭在斜前方，請移到螢幕正上方；如果在正側邊，請改選「正側面」。');
  const ew=Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)/Math.cos(yaw),sh=Math.hypot((l.x-r.x)*W,(l.y-r.y)*H);
  buf.push({S:ew/sh,sh,ew,sd:(r.y-l.y)*H/sh*100});if(buf.length>15)buf.shift();
  if(buf.length<5)return;
@@ -947,7 +941,7 @@ function frame(){
  $('camSt').textContent='eCVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t);calUI()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on;if(!on)applyTest()}
-function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;$('camS').hidden=true;sState='';lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
+function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;monIdle();
@@ -964,7 +958,7 @@ $('camOn').onclick=async()=>{
   msg(cal?'偵測中。若移動過螢幕或鏡頭，請重新校正。':'請先按「校正」，坐直 5 秒。');
  }catch(e){stop();msg('無法開啟鏡頭或載入模型：'+(e.message||e.name))}
  $('camOn').disabled=false;monIdle()};
-$('camCal').onclick=()=>{if(run&&lastYaw!=null){const want=lastYaw>=25?'side':'front';if(want!==mode)setMode(want,true)}cal=null;out=null;buf=[];calBuf={t0:performance.now(),a:[]};msg(mode==='side'?'校正：背靠椅背、坐直、平視前方，保持不動 5 秒。':'校正：背靠椅背、下巴微收、耳朵對齊肩膀、平視螢幕，保持不動。')};
+$('camCal').onclick=()=>{if(run&&lastYaw!=null){const want=lastYaw>=SIDE_MIN?'side':lastYaw<25?'front':mode;if(want!==mode)setMode(want,true)}cal=null;out=null;buf=[];calBuf={t0:performance.now(),a:[]};msg(mode==='side'?'校正：背靠椅背、坐直、平視前方，保持不動 5 秒。':'校正：背靠椅背、下巴微收、耳朵對齊肩膀、平視螢幕，保持不動。')};
 })();
 </script>
 <script type="module">
