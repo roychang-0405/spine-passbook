@@ -53,10 +53,13 @@ main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1
 .big small{font-size:26px;font-weight:700;margin-right:1px}
 .gc .gu{font-size:14px;font-weight:600;color:var(--c,var(--tl))}
 .side{display:flex;flex-direction:column;align-items:center;gap:8px}
+/* 狀態標籤固定寬度，容得下最長的文字，切換時不會推動圓環和小圖 */
+.side .pill{box-sizing:border-box;width:178px;padding:4px 6px;text-align:center;font-variant-numeric:tabular-nums}
 .figbox{background:var(--sf2);border-radius:16px;padding:6px 6px 0}
 .pill{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:13px;color:var(--c,var(--tl));background:color-mix(in srgb,var(--c,var(--tl)) 13%,transparent);white-space:nowrap}
 #kgEst{font-size:13px;color:var(--mu);text-align:center;margin-top:4px}
 @media(max-width:480px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}.figbox svg{width:110px;height:106px}}
+@media(max-width:359px){.side{flex-direction:column}}
 /* 表單 */
 label{display:block;font-size:15px;color:var(--ink);margin-top:12px}
 label b{color:var(--mu);font-weight:500;float:right;font-variant-numeric:tabular-nums}
@@ -123,6 +126,7 @@ details[open] summary::after{transform:rotate(90deg)}
 @keyframes bz{50%{transform:translateX(3px)}}
 #monC:is([data-s=idle],[data-s=done]) :is(#monClk,.mon){display:none}
 #ssum:not(:empty){margin-top:12px}
+#camSt,#sessT{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* 數字方塊 */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{background:var(--sf2);border-radius:14px;padding:12px}
@@ -209,9 +213,12 @@ button:active{transform:scale(.95)}
 #monC{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 10px 8px 14px}
 #monC :is(.mst,.mst>div,.mon,.dev,.mtx){display:flex;align-items:center;gap:10px}
 #monC .mst{flex:none}
-#monC h2{font-size:15px;white-space:nowrap}
+#monC h2{font-size:15px;white-space:nowrap;min-width:5em}
 #monC .mdot{width:10px;height:10px;box-shadow:0 0 0 4px color-mix(in srgb,var(--mc) 18%,transparent);margin-left:4px}
-#monC #monClk b{font-size:20px}
+#monC #monClk b{font-size:20px;min-width:3em}
+/* 說明固定兩行高，太長時結尾用…，完整訊息在鏡頭那一格 */
+#monC .mtx{height:2.7em}
+#toast{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #monC .mtx{flex:1 1 0;min-width:0;font-size:14px;line-height:1.35}
 #monC .lnk{flex:none;padding:0;font-size:14px}
 #monC .mon{flex:none;flex-wrap:nowrap}
@@ -221,8 +228,8 @@ button:active{transform:scale(.95)}
 #monC #go{flex:none;margin-left:auto;width:auto;padding:9px 14px;font-size:14px;border-radius:12px;white-space:nowrap}
 /* 縮小時看不到的說明仍留給螢幕報讀軟體 */
 #monC :is(.mh,#monClk span,.dev b){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(max-width:699px){#monC .mtx{order:1;flex-basis:100%}#monC .mon{margin-left:auto}#monC .mon+#go{margin-left:0}#monC:is([data-s=idle],[data-s=done]) #go{margin-left:auto}#monC{gap:6px 10px}}
-@media(max-width:480px){#monC .dev{font-size:0;gap:0}}
+@media(max-width:699px){#monC .mtx{order:1;flex-basis:100%;align-items:flex-start}#monC .mon{margin-left:auto}#monC .mon+#go{margin-left:0}#monC:is([data-s=idle],[data-s=done]) #go{margin-left:auto}#monC{gap:6px 10px}}
+@media(max-width:480px){#monC .dev{font-size:0;gap:0}#monC h2{min-width:4em}#monC #monClk b{min-width:2.6em}#monC{column-gap:8px}}
 @media(min-width:960px) and (max-width:1100px){.hero{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center}}
 .guide{background:linear-gradient(135deg,#e8f1ff,#f3ecff);position:relative}
 .guide ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}
@@ -248,10 +255,10 @@ button:active{transform:scale(.95)}
 @media(min-width:960px){#resD{left:auto;right:20px;top:12px;width:350px}}
 @keyframes nin{from{opacity:0;transform:translateY(var(--ny,-24px))}}
 @media(prefers-reduced-motion:no-preference){#resD{animation:nin .35s cubic-bezier(.2,.8,.3,1)}}
-#camBadge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;padding:8px 14px;line-height:1.15;pointer-events:none}
+#camBadge{min-width:216px;box-sizing:border-box;font-variant-numeric:tabular-nums;position:absolute;left:12px;top:12px;background:rgba(0,0,0,.62);color:#fff;border-radius:14px;padding:8px 14px;line-height:1.15;pointer-events:none}
 #camBadge b{display:block;font-size:32px;font-weight:800;letter-spacing:-.5px}
 #camBadge span{font-size:14px;font-weight:600;opacity:.92}
-@media(max-width:480px){#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
+@media(max-width:480px){#camBadge{min-width:186px}#camBadge b{font-size:24px}#camBadge span{font-size:12px}}
 #camBox{container-type:inline-size}
 #camCount{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;padding:3cqw;background:rgba(0,0,0,.35);color:#fff;text-align:center;pointer-events:none}
 #camCount[hidden]{display:none}
@@ -263,6 +270,7 @@ button:active{transform:scale(.95)}
 #camCount.warn .ring,#camCount.ok .ring{width:auto;height:auto;background:none}
 #camCount.warn b{font-size:12cqw;color:#ffd60a}
 #camMsg{font-size:17px;line-height:1.5;font-weight:600;color:var(--ink)}
+#camMsg.on{min-height:6em}
 input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 .sec .sw{margin-left:auto}
 .sw{position:relative;display:inline-block;width:51px;height:31px;flex:none;vertical-align:middle}
@@ -278,7 +286,7 @@ input:disabled,select:disabled,button:disabled{opacity:.45;cursor:not-allowed}
 .shr{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--sf2);margin:14px 0 8px}
 .shr i{display:block;height:100%}
 .shl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
-.shl b{font-size:15px;color:var(--ink);margin-left:2px}
+.shl b{font-size:15px;color:var(--ink);margin-left:2px;display:inline-block;min-width:2.9em;font-variant-numeric:tabular-nums}
 .shl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--d)}
 .sempty{text-align:center;color:var(--mu);font-size:14px;padding:18px 0 8px;line-height:1.6}
 .sempty svg{display:block;margin:0 auto 8px}
@@ -554,15 +562,23 @@ function status(c){if(stk())return c>=cfg().thr?['良好','var(--tl)']:c<cfg().l
  return good1(c)?['接近坐正','var(--tl)']:['頭部前傾','var(--wn)']}
 // 分鐘、點數的顯示：小於 10 顯示到小數一位
 const fm=x=>Math.abs(x)<10?(Math.round(x*10)/10).toString():Math.round(x).toString();
+// 畫面顯示用的狀態：用鏡頭時，新狀態要連續 1 秒才換，避免在門檻附近閃來閃去。提醒計時和存檔都用原本的數值，不受影響
+let shC=null,shT=0,shD=0;
+function steady(c){const same=shC!=null&&status(shC)[0]===status(c)[0],now=performance.now();
+ if(same||shC==null||$('src').value!=='cam'){shC=c;shT=now}else if(now-shT>=1000){shC=c;shT=now}
+ const d=cfg().neu-c;if(Math.abs(d-shD)>=.75||$('src').value!=='cam')shD=Math.round(d);
+ return shC}
+// 文字變短時保留原本的高度，下面的內容才不會上下跳
+const keepH=el=>{const h=el.offsetHeight;if(h>(parseFloat(el.style.minHeight)||0))el.style.minHeight=h+'px'};
 function live(){
- const c=+$('cva').value,s=+$('sd').value,k=loadOf(c),[t,col]=status(c);
+ const c=+$('cva').value,s=+$('sd').value,k=loadOf(c),[t,col]=status(steady(c));
  const r=c*Math.PI/180,ex=60+95*Math.cos(r),ey=190-95*Math.sin(r);
  $('neck').setAttribute('x2',ex);$('neck').setAttribute('y2',ey);
  $('head').setAttribute('cx',ex+18*Math.cos(r)*.6);$('head').setAttribute('cy',ey-18*Math.sin(r)*.6-6);
  $('ear').setAttribute('cx',ex);$('ear').setAttribute('cy',ey);
  $('arc').setAttribute('d',`M 100 190 A 40 40 0 0 0 ${60+40*Math.cos(r)} ${190-40*Math.sin(r)}`);
  $('cvat').textContent=c.toFixed(0)+'°';
- const df=cfg().neu-c;$('kg').textContent=k.toFixed(2);$('kgEst').textContent='依 eCVA 推估的群體平均值，坐直時＝×1';$('st').textContent=t+(df>=.5?'・比坐正低 '+df.toFixed(0)+'°':'');
+ $('kg').textContent=k.toFixed(2);$('kgEst').textContent='依 eCVA 推估的群體平均值，坐直時＝×1';$('st').textContent=t+(shD>=1?'・比坐正低 '+shD+'°':'');
  $('out').style.setProperty('--c',col);$('ring').setAttribute('stroke-dasharray',(Math.max(.03,Math.min(1,(k-1)/(loadOf(20)-1)))*395.8).toFixed(1)+' 527.8');$('cvaV').textContent=c.toFixed(1)+'°';
  $('sdV').textContent=(s>0?'右低 ':s<0?'左低 ':'')+Math.abs(sdDeg(s)).toFixed(1)+'°';
 }
@@ -644,7 +660,7 @@ const mpt=()=>Math.max(.1,+$('mpt').value||1),bsz=()=>Math.max(2,Math.floor(+$('
 function buckets(sz){sz=sz||bsz();const b=[];for(let i=0;i<sess.length;i+=sz){const a=sess.slice(i,i+sz);if(a.length<3&&b.length)break;const n=a.length,av=f=>a.reduce((p,x)=>p+f(x),0)/n;b.push({n,cva:av(x=>x.cva),sd:(q=>q.length?q.reduce((p,x)=>p+x.sd,0)/q.length:null)(a.filter(x=>x.sd!=null)),ratio:100*a.filter(x=>good1(x.cva)).length/n})}return b}
 // 本次姿勢變化：一張 eCVA 折線圖（背景分成良好／注意／過低，沒有實測時只分坐正／前傾），下面一條時間比例長條
 function renderSess(){const t=line(),k3=stk(),rc=k3?cfg().low:20,n=sess.length;
- if(!n){$('ssum').textContent='';$('sessT').textContent='';
+ if(!n){$('ssum').textContent='';$('ssum').style.minHeight='';$('sessT').textContent='';
   $('s1').innerHTML='<div class="sempty"><svg width="120" height="44" viewBox="0 0 120 44" fill="none"><rect x="1" y="1" width="118" height="14" rx="3" fill="#e8f6ec"/><rect x="1" y="15" width="118" height="14" fill="#fff4e5"/><rect x="1" y="29" width="118" height="14" rx="3" fill="#ffebee"/><polyline points="6,10 30,12 52,20 74,18 96,30 114,26" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>按「開始偵測」後，這裡會即時畫出你的頸椎角度變化。<br>線在<b style="color:var(--tl)">綠色區</b>代表良好坐姿，掉到綠色區下面代表頭往前。</div>';$('s2').innerHTML='';return}
  const W=Math.round(Math.max(300,Math.min(700,($('s1').clientWidth||600)))),H=W<480?190:210,L=34,Rr=52,T=8,B=24,X=i=>L+(n<2?0:(W-L-Rr)*i/(n-1)),Y=v=>T+(H-T-B)*(70-Math.max(20,Math.min(70,v)))/50;
  const step=Math.max(1,Math.ceil(n/150)),pts=[];for(let i=0;i<n;i+=step){const a=sess.slice(i,i+step);pts.push([X(Math.min(n-1,i+(a.length-1)/2)),Y(a.reduce((p,x)=>p+x.cva,0)/a.length)])}
@@ -663,9 +679,9 @@ function renderSess(){const t=line(),k3=stk(),rc=k3?cfg().low:20,n=sess.length;
   `<div class="shl">${nm.map((x,i)=>`<span style="--d:${['#30d158','#ff9f0a','#ff453a'][i]}">${x}<b>${pc('gwr'[i])}%</b></span>`).join('')}<span style="margin-left:auto">時間比例</span></div>`;
  $('sessT').textContent='已偵測 '+mmss(n);
  const f=sess[0].cva,d=last-f;
- $('ssum').innerHTML=`已偵測 ${mmss(n)}${sessMpt>=1&&sessMpt!==1/60?'（虛擬約 '+fm(n*sessMpt)+' 分鐘）':''}。現在 <b style="color:${lcol}">${lst}</b>，eCVA ${last.toFixed(0)}°（開始時 ${f.toFixed(0)}°，${d>=0?'+':'−'}${Math.abs(d).toFixed(0)}°）。`}
+ $('ssum').innerHTML=`已偵測 ${mmss(n)}${sessMpt>=1&&sessMpt!==1/60?'（虛擬約 '+fm(n*sessMpt)+' 分鐘）':''}。現在 <b style="color:${lcol}">${lst}</b>，eCVA ${last.toFixed(0)}°（開始時 ${f.toFixed(0)}°，${d>=0?'+':'−'}${Math.abs(d).toFixed(0)}°）。`;keepH($('ssum'))}
 function beep(u){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=440+u*440;g.gain.value=.03+.25*u;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}catch(e){}}
-let _rsT;addEventListener('resize',()=>{clearTimeout(_rsT);_rsT=setTimeout(()=>{try{renderSess()}catch(e){}},150)});
+let _rsT;addEventListener('resize',()=>{for(const i of['camMsg','camH','ssum'])$(i).style.minHeight='';clearTimeout(_rsT);_rsT=setTimeout(()=>{try{renderSess()}catch(e){}},150)});
 function alertOut(c,fire){const L=$('lamp'),T=$('toast'),W=$('wrist'),u=Math.min(1,Math.max(0,(al()-c)/(al()-20)));
  W.className='';L.style.opacity=.15;L.style.boxShadow='none';T.className='';$('monC').classList.remove('hot');
  $('lampT').textContent=$('mLt').checked?'未亮':'已關閉';$('wristT').textContent=$('mV').checked?'未震動':'已關閉';
@@ -840,7 +856,7 @@ reset(){out=null;buf=[];calBuf=null;cal=null;if(run){$('camSt').textContent='等
  on(){return run},
  step(){return !run?($('camOn').disabled?'load':'off'):cal?'ready':calBuf?'cal':'uncal'},
  read(){if(!out||performance.now()-okAt>1500)return null;return{cva:Math.max(20,Math.min(70,out.cva)),sd:!sdOnV||out.sd==null?null:Math.max(-15,Math.min(15,out.sd))}}};
-const msg=t=>{$('camMsg').textContent=t;api.msg=t;monIdle()};
+const msg=t=>{const M=$('camMsg');M.classList.toggle('on',run);if(M.textContent!==t){M.textContent=t;if(run)keepH(M)}api.msg=t;monIdle()};
 function bad(t){msg(t);if(calBuf){calBuf.t0=performance.now();calBuf.a=[];calBuf.why=t}}
 // 校正倒數：直接用大字疊在鏡頭畫面上。偵測中斷時顯示原因，恢復後從 5 重新數
 const CAL_MS=5000;let calEnd=null;
@@ -867,8 +883,8 @@ async function load(){
 const COL=c=>good1(c)?'#30d158':stk()&&c<cfg().low?'#ff453a':'#ff9f0a';
 let bdAt=0;function badge(t){if(t-bdAt<100)return;bdAt=t;const B=$('camBadge'),r=api.read();
  if(!r){B.innerHTML='<b>—</b><span>'+(cal?'偵測中斷，請調整位置':'請先按「校正」')+'</span>';B.firstChild.style.color='#fff';return}
- const k=loadOf(r.cva),st=status(r.cva)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：正側面量不到，不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
- B.innerHTML='<b>eCVA '+r.cva.toFixed(0)+'°</b><span style="display:block">'+st+'・角度越小，頭越往前</span><span>頸後用力 ×'+k.toFixed(2)+'（越大越費力）</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(sdDeg(r.sd))>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(r.cva)}
+ const k=loadOf(r.cva),sc=shC==null?r.cva:shC,st=status(sc)[0];const sdT=+$('sdT').value||3,sdTxt=!sdOnV?'肩高差：未測量（不記錄）':r.sd==null?'肩高差：正側面量不到，不記錄':'肩高差 '+(Math.abs(sdDeg(r.sd)).toFixed(1)+'°'+(r.sd>0?'（右低）':'（左低）'));
+ B.innerHTML='<b>eCVA '+r.cva.toFixed(0)+'°</b><span style="display:block">'+st+'・角度越小，頭越往前</span><span>頸後用力 ×'+k.toFixed(2)+'（越大越費力）</span><span style="display:block;margin-top:2px'+(r.sd!=null&&Math.abs(sdDeg(r.sd))>=sdT?';color:#ffd60a':'')+'">'+sdTxt+'</span>';B.firstChild.style.color=COL(sc)}
 let uiAt=0;function showLive(t){if(t-uiAt<50||$('src').value!=='cam')return;uiAt=t;const r=api.read();if(!r)return;$('cva').value=r.cva;if(r.sd!=null)$('sd').value=r.sd;live()}
 // 鏡頭高度提示：鏡頭水平擺放時，和鏡頭同高的東西會出現在畫面正中間。
 // 脖子（耳朵和肩膀的中點）落在畫面中間 35%～65% 的帶狀區，代表鏡頭大約在脖子高度，低頭時的變化最明顯。
@@ -876,7 +892,7 @@ let hState='';function heightHint(ny,W,H){
  g.save();g.setLineDash([10,8]);g.lineWidth=2;g.strokeStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();g.restore();
  const st=ny<.35?'low':ny>.65?'high':'ok';if(st===hState)return;hState=st;const el=$('camH');el.hidden=false;
  el.style.background=st==='ok'?'var(--tl2)':'var(--wn2)';el.style.color=st==='ok'?'var(--tl)':'var(--wn)';
- el.textContent=st==='ok'?'鏡頭高度 ✓ 剛好：脖子在畫面中間的虛線附近。':st==='low'?'鏡頭太低了：脖子在畫面偏上方。請把鏡頭調高到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。鏡頭太低時，低頭的變化會被低估。':'鏡頭太高了：脖子在畫面偏下方。請把鏡頭調低到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。'}
+ el.textContent=st==='ok'?'鏡頭高度 ✓ 剛好：脖子在畫面中間的虛線附近。':st==='low'?'鏡頭太低了：脖子在畫面偏上方。請把鏡頭調高到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。鏡頭太低時，低頭的變化會被低估。':'鏡頭太高了：脖子在畫面偏下方。請把鏡頭調低到耳朵和肩膀之間的高度、保持水平，讓脖子對齊中間虛線。';keepH(el)}
 const yawOf=Q=>Math.atan2(Math.abs(Q[11].z-Q[12].z),Math.abs(Q[11].x-Q[12].x))/RAD; // 0°＝正對鏡頭，90°＝正側面
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2});
 function frameSide(W,H,t){
@@ -965,7 +981,7 @@ function frame(){
  $('camSt').textContent='eCVA '+out.cva.toFixed(0)+'°・前伸 '+dd.toFixed(1)+' cm';msg('偵測中。')}
 function loop(t){if(!run)return;requestAnimationFrame(loop);if(t-last<40||v.readyState<2)return;last=t;try{frame();badge(t);calUI()}catch(e){msg('偵測發生錯誤：'+(e.message||e))}}
 function lockSim(on){['src','scn','skew','sim','sd','cva'].forEach(id=>{const e=$(id);if(e)e.disabled=on});$('simLock').hidden=!on;if(!on)applyTest()}
-function stop(){run=false;calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
+function stop(){run=false;$('camMsg').style.minHeight=$('camH').style.minHeight='';calEnd=null;$('camCount').hidden=true;$('camBadge').hidden=false;lockSim(false);$('camH').hidden=true;hState='';stream&&stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('camBox').style.display='none';$('camOn').textContent='開啟鏡頭';$('camCal').disabled=true;$('camSt').textContent='未開啟';out=null;calBuf=null;monIdle()}
 $('camOn').onclick=async()=>{
  if(run){stop();msg('鏡頭已關閉。');return}
  $('camOn').disabled=true;monIdle();
