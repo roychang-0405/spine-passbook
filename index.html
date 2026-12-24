@@ -552,7 +552,7 @@ const stk=()=>$('stk').checked; // 坐正的角度是不是貼貼紙實測的
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 // 頸後肌肉用力是坐直時的幾倍
 // 圓環刻度：比坐正低 RING 度時滿格。只影響圓環長度，不影響倍數、變色、提醒和存檔
-const RING=18;
+const RING=26;
 const loadOf=(cva,b)=>Math.max(1,ces(cva)/ces(b||cfg().neu));
 // 肩高差存成「兩肩高度差 ÷ 兩肩距離」的百分比，顯示與判斷時換成肩線傾斜角（度）
 const sdDeg=p=>Math.asin(Math.max(-1,Math.min(1,p/100)))*180/Math.PI;
